@@ -1,0 +1,32 @@
+<nav class="task-nav" aria-label="Navegação por tarefa">
+  {% set task_labels = {
+    "DIAG-001": "Diagnóstico",
+    "RETEN-001": "Retenção",
+    "AQUIS-001": "Lead Scoring",
+    "AQUIS-002": "Canais",
+    "EXPAN-001": "Segmentação"
+  } %}
+  {% set task_targets = {
+    "DIAG-001": "diag-001",
+    "RETEN-001": "reten-001",
+    "AQUIS-001": "aquis-001",
+    "AQUIS-002": "aquis-002",
+    "EXPAN-001": "expan-001"
+  } %}
+  {% for task in tasks %}
+  <button
+    class="task-nav-tab {% if loop.first %}active{% endif %}"
+    data-target="{{ task_targets[task.task_id] }}"
+    aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
+  >
+    {{ task_labels.get(task.task_id, task.task_id) }}
+    {% if task.status == "ready" %}
+      <span class="status-icon" title="Entregue">✓</span>
+    {% elif task.status == "blocked" %}
+      <span class="status-icon" title="Bloqueado">⚠</span>
+    {% elif task.status == "in_progress" %}
+      <span class="status-icon" title="Em andamento">…</span>
+    {% endif %}
+  </button>
+  {% endfor %}
+</nav>

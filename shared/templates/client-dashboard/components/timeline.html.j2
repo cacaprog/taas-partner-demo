@@ -1,0 +1,24 @@
+{% if timeline %}
+<section class="timeline-section" id="timeline">
+  <h2>Cronograma do Projeto</h2>
+  <div class="timeline">
+    {% for event in timeline %}
+    <div class="timeline-event">
+      <div class="timeline-dot {{ event.status }}">
+        {% if event.status == "completed" %}✓
+        {% elif event.status == "overdue" %}!
+        {% elif event.status == "in_progress" %}›
+        {% else %}·{% endif %}
+      </div>
+      <div class="timeline-label">{{ event.phase }}</div>
+      <div class="timeline-date">
+        {% if event.actual_date %}{{ event.actual_date }}{% else %}{{ event.planned_date }}{% endif %}
+      </div>
+      {% if event.note %}
+      <div class="timeline-note">{{ event.note }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

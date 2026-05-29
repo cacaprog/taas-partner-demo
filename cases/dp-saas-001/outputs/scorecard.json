@@ -1,0 +1,13 @@
+{
+  "case_id": "dp-saas-001",
+  "task_id": "DIAG-001",
+  "generated_at": "2026-05-28T23:58:30.554090",
+  "gate1_status": "PASSED",
+  "quality_metrics": {
+    "vertical": "b2b-saas",
+    "computed_at": "2026-05-28T23:58:30.553923",
+    "total_rows": 280,
+    "gate1_status": "PASSED"
+  },
+  "decision": "APPROVED_FOR_DELIVERY"
+}

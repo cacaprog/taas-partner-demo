@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · {{ case.case_id | upper }} · Conectivo TaaS</title>
+  <style>
+    {{ css_content }}
+  </style>
+  {% if plotly_js %}
+  <script>{{ plotly_js }}</script>
+  {% endif %}
+</head>
+<body>
+<div class="dashboard-wrapper">
+
+  {% include "components/header.html.j2" %}
+
+  {% set first_task_id = tasks[0].task_id if tasks else "" %}
+  {% set active_task = first_task_id %}
+
+  {% include "components/nav.html.j2" %}
+
+  {% for task_id in case.contracted_tasks %}
+    {% if task_id == "DIAG-001" %}
+      {% include "components/task-diag.html.j2" %}
+    {% elif task_id == "RETEN-001" %}
+      {% include "components/task-reten.html.j2" %}
+    {% elif task_id == "AQUIS-001" %}
+      {% include "components/task-aquis001.html.j2" %}
+    {% elif task_id == "AQUIS-002" %}
+      {% include "components/task-aquis002.html.j2" %}
+    {% elif task_id == "EXPAN-001" %}
+      {% include "components/task-expan001.html.j2" %}
+    {% endif %}
+  {% endfor %}
+
+  {% include "components/timeline.html.j2" %}
+
+  <footer class="dashboard-footer">
+    <span>Conectivo TaaS · {{ case.primary_contact }}</span>
+    <span>Gerado em {{ generated_at }}</span>
+  </footer>
+
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.task-nav-tab');
+  var sections = document.querySelectorAll('.task-section');
+
+  function showSection(target) {
+    sections.forEach(function(s) { s.classList.remove('active'); });
+    tabs.forEach(function(t) {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    var section = document.getElementById(target);
+    if (section) { section.classList.add('active'); }
+    tabs.forEach(function(t) {
+      if (t.getAttribute('data-target') === target) {
+        t.classList.add('active');
+        t.setAttribute('aria-selected', 'true');
+      }
+    });
+    if (history.replaceState) {
+      history.replaceState(null, null, '#' + target);
+    }
+  }
+
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      showSection(tab.getAttribute('data-target'));
+    });
+  });
+
+  var hash = window.location.hash.replace('#', '');
+  if (hash && document.getElementById(hash)) {
+    showSection(hash);
+  } else if (tabs.length > 0) {
+    showSection(tabs[0].getAttribute('data-target'));
+  }
+})();
+</script>
+</body>
+</html>

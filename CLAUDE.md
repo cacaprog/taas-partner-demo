@@ -1,5 +1,5 @@
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan:
-specs/002-mvp-case-execution/plan.md
+specs/003-client-case-dashboard/plan.md
 <!-- SPECKIT END -->
