@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "description": "Internal benchmarks per task type — populated from real case executions",
+  "tasks": {
+    "DIAG-001": {
+      "runs": [],
+      "avg_gate1_seconds": null,
+      "avg_report_seconds": null,
+      "avg_total_seconds": null
+    },
+    "RETEN-001": {
+      "runs": [],
+      "avg_feature_engineering_seconds": null,
+      "avg_training_seconds": null,
+      "avg_scoring_seconds": null,
+      "avg_auc_roc": null,
+      "avg_total_seconds": null
+    },
+    "AQUIS-001": {
+      "runs": [],
+      "avg_training_seconds": null,
+      "avg_auc_roc": null,
+      "avg_total_seconds": null
+    },
+    "AQUIS-002": {
+      "runs": [],
+      "avg_cohort_seconds": null,
+      "avg_total_seconds": null
+    },
+    "EXPAN-001": {
+      "runs": [],
+      "avg_segmentation_seconds": null,
+      "avg_total_seconds": null
+    }
+  }
+}
