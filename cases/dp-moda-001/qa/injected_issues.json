@@ -1,0 +1,52 @@
+{
+  "case_id": "dp-moda-001",
+  "generated_at": "2026-05-28T22:39:40.020571",
+  "seed": 42,
+  "mode": "demo",
+  "injected_issues": [
+    {
+      "id": "moda-issue-001",
+      "type": "guest_checkout",
+      "description": "33% dos pedidos sem customer_id",
+      "rate": 0.33,
+      "expected_finding": "DIAG-001 deve reportar guest checkout rate como RISCO",
+      "severity": "medium",
+      "affected_table": "orders.csv",
+      "affected_column": "customer_id",
+      "n_affected": 6772
+    },
+    {
+      "id": "moda-issue-002",
+      "type": "utm_missing",
+      "description": "31% dos pedidos sem channel_source",
+      "rate": 0.31,
+      "expected_finding": "DIAG-001 deve alertar gap UTM para EXPAN-001",
+      "severity": "medium",
+      "affected_table": "orders.csv",
+      "affected_column": "channel_source",
+      "n_affected": 6295
+    },
+    {
+      "id": "moda-issue-003",
+      "type": "discount_flag_missing",
+      "description": "15% sem flag de desconto — afeta EXPAN-001",
+      "rate": 0.15,
+      "expected_finding": "DIAG-001 deve alertar missing discount_applied flag",
+      "severity": "medium",
+      "affected_table": "orders.csv",
+      "affected_column": "discount_applied",
+      "n_affected": 3056
+    },
+    {
+      "id": "moda-issue-004",
+      "type": "duplicate_orders",
+      "description": "2% de pedidos duplicados",
+      "rate": 0.02,
+      "expected_finding": "DIAG-001 deve detectar e reportar pedidos duplicados",
+      "severity": "medium",
+      "affected_table": "orders.csv",
+      "affected_column": "order_id",
+      "n_affected": 409
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+vertical: saas
+case_id: dp-saas-001
+
+arr_range: [3500000, 14000000]
+n_accounts: 280
+avg_mrr_per_account:
+  mean: 4200
+  std: 2800
+contract_duration_months:
+  mean: 14
+  std: 6
+
+account_segments:
+  smb:        { weight: 0.62, mrr_min: 800,   mrr_max: 3500  }
+  mid_market: { weight: 0.30, mrr_min: 3500,  mrr_max: 12000 }
+  enterprise: { weight: 0.08, mrr_min: 12000, mrr_max: 35000 }
+
+churn_rate_annual:
+  smb:        0.26
+  mid_market: 0.15
+  enterprise: 0.07
+
+plans_by_segment:
+  smb:        starter
+  mid_market: growth
+  enterprise: enterprise
+
+product_health_signals:
+  login_frequency:
+    healthy_days_per_week:  4.5
+    churning_days_per_week: 1.2
+  feature_adoption:
+    healthy_features_used:  7
+    churning_features_used: 2
+  support_tickets:
+    healthy_per_month:  0.8
+    churning_per_month: 2.4
+
+leads:
+  n_total_leads: 1800
+  conversion_rate: 0.12
+  avg_deal_cycle_days: 52
+  conversion_signals:
+    demo_requested:      2.8
+    free_trial_active:   2.1
+    pricing_page_visits: 1.7
+    email_clicks_3d:     1.5
+    company_size_fit:    1.4
+
+lead_sources:
+  inbound_seo:  { weight: 0.28, conversion_mult: 1.35 }
+  linkedin_ads: { weight: 0.22, conversion_mult: 1.10 }
+  cold_outbound: { weight: 0.19, conversion_mult: 0.65 }
+  referral:     { weight: 0.14, conversion_mult: 1.80 }
+  webinar:      { weight: 0.10, conversion_mult: 1.45 }
+  other:        { weight: 0.07, conversion_mult: 0.90 }
+
+cs_owners:
+  - Ana Lima
+  - Carlos Souza
+  - Beatriz Ferreira
+  - Pedro Oliveira
+  - Julia Santos
+
+data_quality_issues:
+  mrr_crm_financial_mismatch: 0.11
+  account_contact_not_linked: 0.09
+  renewal_date_missing: 0.07
+  product_usage_gap_days: 14

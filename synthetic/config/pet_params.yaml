@@ -1,0 +1,61 @@
+vertical: pet
+case_id: dp-pet-001
+
+gmv_annual_range: [8000000, 22000000]
+avg_order_value:
+  mean: 185
+  std: 62
+avg_orders_per_customer_per_year: 9.2
+
+reorder_cycle_days:
+  food:     { mean: 22, std: 5 }
+  hygiene:  { mean: 45, std: 12 }
+  treats:   { mean: 30, std: 8 }
+  medicine: { mean: 60, std: 15 }
+
+product_categories:
+  food:     0.48
+  hygiene:  0.18
+  treats:   0.21
+  medicine: 0.13
+
+churn_window_days: 55
+churn_rate_overall: 0.19
+churn_types:
+  product:     0.45
+  operational: 0.40
+  unclear:     0.15
+
+subscription_club:
+  enabled: true
+  subscriber_rate: 0.31
+  churn_rate_subscribers: 0.09
+  churn_rate_non_subscribers: 0.24
+
+acquisition_channels:
+  google_search: 0.28
+  meta:          0.22
+  tiktok:        0.14
+  email:         0.11
+  organic:       0.09
+  influencer:    0.08
+  referral:      0.05
+  other:         0.03
+
+ltv_multiplier_by_channel:
+  referral:      1.45
+  email:         1.32
+  organic:       1.28
+  google_search: 1.00
+  meta:          0.91
+  influencer:    0.85
+  other:         0.90
+  tiktok:        0.72
+
+data_quality_issues:
+  guest_checkout_rate: 0.28
+  utm_missing_rate: 0.22
+  esp_customer_id_mismatch: 0.08
+  subscription_status_inconsistency: 0.04
+  negative_gmv_rate: 0.008
+  order_date_future_rate: 0.005

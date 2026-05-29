@@ -1,0 +1,77 @@
+profiles:
+  - name: champion
+    weight: 0.08
+    description: "Comprador frequente, alto valor, compra recente."
+    rfm:
+      recency_days:      { mean: 15,   std: 8   }
+      frequency_orders:  { mean: 18,   std: 4   }
+      monetary_ltv:      { mean: 8500, std: 1500 }
+    churn_prob: 0.04
+    churn_type_if_churn: operational
+    ltv_segment: champion
+
+  - name: loyal
+    weight: 0.16
+    description: "Comprador regular, responde bem a campanhas de fidelidade."
+    rfm:
+      recency_days:      { mean: 30,   std: 12  }
+      frequency_orders:  { mean: 10,   std: 3   }
+      monetary_ltv:      { mean: 4200, std: 900 }
+    churn_prob: 0.10
+    churn_type_if_churn: product
+    ltv_segment: loyal
+
+  - name: potential
+    weight: 0.22
+    description: "Alto valor por compra, frequência moderada."
+    rfm:
+      recency_days:      { mean: 45,   std: 15  }
+      frequency_orders:  { mean: 6,    std: 2   }
+      monetary_ltv:      { mean: 2800, std: 700 }
+    churn_prob: 0.18
+    churn_type_if_churn: product
+    ltv_segment: potential
+
+  - name: new
+    weight: 0.19
+    description: "Cliente recente, ainda formando hábito."
+    rfm:
+      recency_days:      { mean: 25,  std: 15  }
+      frequency_orders:  { mean: 2,   std: 0.8 }
+      monetary_ltv:      { mean: 620, std: 200 }
+    churn_prob: 0.32
+    churn_type_if_churn: unclear
+    ltv_segment: new
+
+  - name: at_risk
+    weight: 0.18
+    description: "Antes ativo, frequência e recência em declínio."
+    rfm:
+      recency_days:      { mean: 80,   std: 20  }
+      frequency_orders:  { mean: 7,    std: 2   }
+      monetary_ltv:      { mean: 1900, std: 600 }
+    churn_prob: 0.62
+    churn_type_if_churn: product
+    ltv_segment: at_risk
+
+  - name: hibernating
+    weight: 0.11
+    description: "Sem compra há 90–150 dias, baixo valor recente."
+    rfm:
+      recency_days:      { mean: 120, std: 20  }
+      frequency_orders:  { mean: 4,   std: 1.5 }
+      monetary_ltv:      { mean: 900, std: 350 }
+    churn_prob: 0.78
+    churn_type_if_churn: product
+    ltv_segment: hibernating
+
+  - name: lost
+    weight: 0.06
+    description: "Sem compra há 150+ dias. Provavelmente perdido."
+    rfm:
+      recency_days:      { mean: 200, std: 30  }
+      frequency_orders:  { mean: 3,   std: 1   }
+      monetary_ltv:      { mean: 450, std: 200 }
+    churn_prob: 0.95
+    churn_type_if_churn: product
+    ltv_segment: lost

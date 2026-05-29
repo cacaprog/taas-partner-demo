@@ -1,0 +1,63 @@
+{
+  "case_id": "dp-pet-001",
+  "generated_at": "2026-05-28T22:39:37.630199",
+  "seed": 42,
+  "mode": "demo",
+  "injected_issues": [
+    {
+      "id": "pet-issue-001",
+      "type": "guest_checkout",
+      "description": "28% dos pedidos sem customer_id",
+      "rate": 0.28,
+      "expected_finding": "DIAG-001 deve reportar fill_rate de customer_id e classificar como RISCO",
+      "severity": "medium",
+      "affected_table": "orders.csv",
+      "affected_column": "customer_id",
+      "n_affected": 10996
+    },
+    {
+      "id": "pet-issue-002",
+      "type": "utm_missing",
+      "description": "22% dos pedidos sem channel_source",
+      "rate": 0.22,
+      "expected_finding": "DIAG-001 deve alertar que análise de cohort terá cobertura reduzida",
+      "severity": "medium",
+      "affected_table": "orders.csv",
+      "affected_column": "channel_source",
+      "n_affected": 8594
+    },
+    {
+      "id": "pet-issue-005",
+      "type": "negative_gmv",
+      "description": "Estornos com GMV negativo",
+      "rate": 0.008,
+      "expected_finding": "DIAG-001 deve filtrar e alertar linhas com GMV < 0",
+      "severity": "low",
+      "affected_table": "orders.csv",
+      "affected_column": "gmv",
+      "n_affected": 292
+    },
+    {
+      "id": "pet-issue-003",
+      "type": "esp_customer_id_mismatch",
+      "description": "8% dos eventos de e-mail sem customer_id",
+      "rate": 0.08,
+      "expected_finding": "DIAG-001 deve reportar mismatch entre pedidos e ESP",
+      "severity": "medium",
+      "affected_table": "esp_events.csv",
+      "affected_column": "customer_id",
+      "n_affected": 12305
+    },
+    {
+      "id": "pet-issue-004",
+      "type": "subscription_status_inconsistency",
+      "description": "4% de assinantes com status conflitante",
+      "rate": 0.04,
+      "expected_finding": "DIAG-001 deve reportar valores inválidos em subscription_status",
+      "severity": "low",
+      "affected_table": "subscriptions.csv",
+      "affected_column": "subscription_status",
+      "n_affected": 72
+    }
+  ]
+}

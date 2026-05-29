@@ -1,0 +1,30 @@
+random_seed: 42
+faker_locale: pt_BR
+
+history_start: "2023-11-01"
+history_end: "2026-05-01"
+snapshot_date: "2026-05-01"
+
+data_quality_issues:
+  guest_checkout_rate: 0.28
+  utm_missing_rate: 0.22
+  email_duplicate_rate: 0.03
+  order_date_future_rate: 0.005
+  negative_gmv_rate: 0.008
+
+n_customers_default: 5000
+n_orders_per_active_customer: 8.5
+
+modes:
+  demo:
+    seed: 42
+    issue_multiplier: 1.0
+  dev:
+    seed: 99
+    issue_multiplier: 1.0
+  stress:
+    seed: 777
+    issue_multiplier: 2.0
+    overrides:
+      guest_checkout_rate: 0.45
+      utm_missing_rate: 0.50

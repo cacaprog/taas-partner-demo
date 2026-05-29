@@ -1,0 +1,52 @@
+{
+  "case_id": "dp-saas-001",
+  "generated_at": "2026-05-28T22:39:40.905922",
+  "seed": 42,
+  "mode": "demo",
+  "injected_issues": [
+    {
+      "id": "saas-issue-001",
+      "type": "renewal_date_missing",
+      "description": "7% sem renewal_date — risco para RETEN-001",
+      "rate": 0.07,
+      "expected_finding": "DIAG-001 deve reportar renewal_date completeness como RISCO",
+      "severity": "high",
+      "affected_table": "accounts.csv",
+      "affected_column": "renewal_date",
+      "n_affected": 21
+    },
+    {
+      "id": "saas-issue-002",
+      "type": "mrr_crm_financial_mismatch",
+      "description": "11% das contas com MRR divergente entre CRM e financeiro",
+      "rate": 0.11,
+      "expected_finding": "DIAG-001 deve reportar discrepância MRR entre colunas como BLOQUEANTE",
+      "severity": "high",
+      "affected_table": "accounts.csv",
+      "affected_column": "mrr_financial",
+      "n_affected": 33
+    },
+    {
+      "id": "saas-issue-004",
+      "type": "product_usage_gap_days",
+      "description": "Gap de 14 dias sem dados de uso (outage simulado)",
+      "rate": 1.0,
+      "expected_finding": "DIAG-001 deve detectar gap temporal nos dados de uso",
+      "severity": "medium",
+      "affected_table": "product_usage.csv",
+      "affected_column": "event_date",
+      "n_affected": 0
+    },
+    {
+      "id": "saas-issue-003",
+      "type": "account_contact_not_linked",
+      "description": "9% dos leads sem account_id (CRM estrutural)",
+      "rate": 0.09,
+      "expected_finding": "DIAG-001 deve reportar leads sem account_id como RISCO estrutural",
+      "severity": "high",
+      "affected_table": "leads.csv",
+      "affected_column": "account_id",
+      "n_affected": 162
+    }
+  ]
+}
