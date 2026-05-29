@@ -1,0 +1,9 @@
+<header class="dashboard-header">
+  <div class="case-id">{{ case.case_id | upper }} · Conectivo TaaS</div>
+  <h1>{{ case.vertical }}</h1>
+  <div class="meta">
+    <span>Início: {{ case.project_start }}</span>
+    <span>{{ case.status }}</span>
+    <span>{{ case.primary_contact }}</span>
+  </div>
+</header>

@@ -1,0 +1,71 @@
+{% set task = tasks | selectattr("task_id", "equalto", "EXPAN-001") | first %}
+<section id="expan-001" class="task-section {% if active_task == 'EXPAN-001' %}active{% endif %}">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Segmentação e LTV</div>
+      <div class="section-subtitle">EXPAN-001 — Segmentação RFM + projeção de valor por cliente</div>
+    </div>
+    <span class="badge badge-{{ task.status }}">
+      {% if task.status == "ready" %}✓ Entregue
+      {% elif task.status == "in_progress" %}Em andamento
+      {% elif task.status == "blocked" %}⚠ Bloqueado
+      {% else %}Pendente{% endif %}
+    </span>
+  </div>
+
+  {% if task.status_note %}<div class="status-note">{{ task.status_note }}</div>{% endif %}
+
+  {% if task.insights %}
+  <div class="section-label">Resumo</div>
+  <div class="insights-grid">
+    {% for metric in task.insights %}
+    <div class="insight-card emphasis-{{ metric.emphasis }}">
+      <div class="insight-label">{{ metric.label }}</div>
+      <div class="insight-value">{{ metric.value }}</div>
+      {% if metric.unit %}<div class="insight-unit">{{ metric.unit }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if task.charts %}
+  <div class="charts-grid">
+    {% for chart in task.charts %}
+    <div class="chart-card">
+      <div class="chart-title">{{ chart.title }}</div>
+      {{ chart.html_div | safe }}
+      {% if chart.caption %}<div class="chart-caption">{{ chart.caption }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if task.deliverables %}
+  <div class="section-label">Entregáveis</div>
+  <div class="deliverables-grid">
+    {% for d in task.deliverables %}
+    <div class="deliverable-card {% if d.status == 'pending' %}pending{% endif %}">
+      <div class="deliverable-name">{{ d.name }}</div>
+      <div class="deliverable-format">{{ d.format }}</div>
+      {% if d.status == "available" %}
+        {% if d.download_type == "base64_csv" %}
+        <a class="btn-download" href="{{ d.download_payload }}" download="{{ d.filename }}">↓ Baixar Score File</a>
+        {% elif d.download_type == "file_link" %}
+        <a class="btn-download" href="{{ d.download_payload }}">↗ Abrir</a>
+        {% endif %}
+        {% if d.import_guide %}
+        <details>
+          <summary>Como importar no {{ d.import_guide.esp_name }}</summary>
+          <div class="details-body import-steps">
+            <ol>
+              {% for step in d.import_guide.steps %}<li>{{ step }}</li>{% endfor %}
+            </ol>
+          </div>
+        </details>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

@@ -1,0 +1,69 @@
+vertical: moda
+case_id: dp-moda-001
+
+gmv_annual_range: [12000000, 35000000]
+avg_order_value:
+  mean: 310
+  std: 95
+avg_orders_per_customer_per_year: 4.8
+
+reorder_cycle_days:
+  basics:   { mean: 60,  std: 20 }
+  seasonal: { mean: 90,  std: 25 }
+  premium:  { mean: 120, std: 30 }
+
+seasonality:
+  1:  0.45
+  2:  0.65
+  3:  0.80
+  4:  0.72
+  5:  0.78
+  6:  0.55
+  7:  0.52
+  8:  0.60
+  9:  0.70
+  10: 0.82
+  11: 1.40
+  12: 1.20
+
+churn_window_days: 120
+churn_rate_overall: 0.24
+
+acquisition_channels:
+  instagram:       0.31
+  google_shopping: 0.22
+  tiktok:          0.18
+  email:           0.12
+  organic:         0.09
+  influencer:      0.05
+  other:           0.03
+
+ltv_multiplier_by_channel:
+  email:           1.38
+  organic:         1.25
+  google_shopping: 1.10
+  instagram:       1.00
+  influencer:      0.88
+  tiktok:          0.75
+
+segments:
+  champion:    { weight: 0.08, ltv_multiplier: 4.2 }
+  loyal:       { weight: 0.16, ltv_multiplier: 2.8 }
+  potential:   { weight: 0.22, ltv_multiplier: 1.6 }
+  new:         { weight: 0.19, ltv_multiplier: 0.8 }
+  at_risk:     { weight: 0.18, ltv_multiplier: 1.2 }
+  hibernating: { weight: 0.11, ltv_multiplier: 0.5 }
+  lost:        { weight: 0.06, ltv_multiplier: 0.2 }
+
+product_categories:
+  basics:   0.40
+  seasonal: 0.38
+  premium:  0.22
+
+discount_rate: 0.35
+
+data_quality_issues:
+  guest_checkout_rate: 0.33
+  utm_missing_rate: 0.31
+  duplicate_orders: 0.02
+  discount_flag_missing: 0.15

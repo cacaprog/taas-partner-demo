@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · {{ case.case_id | upper }} · Conectivo TaaS</title>
+  <style>
+    {{ font_face_css | safe }}
+    {{ css | safe }}
+  </style>
+  <script>{{ chartjs_bundle | safe }}</script>
+</head>
+<body>
+
+{% if freshness is defined %}
+{% include "modules/header.html.j2" %}
+{% endif %}
+
+<div class="layout">
+  {% include "modules/sidebar.html.j2" %}
+
+  <main class="content">
+
+    <div id="page-overview" class="page-section active">
+      {% include "modules/overview.html.j2" %}
+    </div>
+
+    {% for task in tasks %}
+      {% set task_id = task.task_id %}
+      <div id="page-{{ task_id | lower | replace('-', '') }}" class="page-section">
+        {% if task_id == "DIAG-001" %}
+          {% include "modules/mod-diag.html.j2" %}
+        {% elif task_id == "RETEN-001" %}
+          {% if case.vertical and 'saas' in case.vertical | lower %}
+            {% include "modules/mod-reten-saas.html.j2" %}
+          {% else %}
+            {% include "modules/mod-reten-ecomm.html.j2" %}
+          {% endif %}
+        {% elif task_id == "AQUIS-001" %}
+          {% include "modules/mod-aquis001.html.j2" %}
+        {% elif task_id == "AQUIS-002" %}
+          {% include "modules/mod-aquis002.html.j2" %}
+        {% elif task_id == "EXPAN-001" %}
+          {% include "modules/mod-expan001.html.j2" %}
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div id="page-timeline" class="page-section">
+      {% include "components/timeline.html.j2" %}
+    </div>
+
+    <footer class="dashboard-footer">
+      <span>Conectivo TaaS · {{ case.primary_contact }}</span>
+      <span>Gerado em {{ generated_at }}</span>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const CASE_ID = "{{ case.case_id }}";
+window.dashCharts = {};
+
+// ── Theme toggle (T009/T010/T013/T014) ────────────────────────────────────────
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  var btn = document.getElementById("theme-toggle");
+  if (btn) {
+    btn.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+    btn.setAttribute("aria-label", theme === "light" ? "Alternar para modo escuro" : "Alternar para modo claro");
+  }
+  try { localStorage.setItem("dash-theme-" + CASE_ID, theme); } catch(e) {}
+  applyThemeToCharts(theme);
+}
+
+function applyThemeToCharts(theme) {
+  Object.values(window.dashCharts).forEach(function(entry) {
+    if (!entry || !entry.canvas || !entry.chart) return;
+    var key = theme === "light" ? "lightColors" : "darkColors";
+    var raw = entry.canvas.dataset[key];
+    if (!raw) return;
+    var colors;
+    try { colors = JSON.parse(raw); } catch(e) { return; }
+    entry.chart.data.datasets.forEach(function(ds, i) {
+      if (colors[i] != null) {
+        ds.backgroundColor = colors[i];
+        ds.borderColor = colors[i];
+      }
+    });
+    entry.chart.update("none");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  // Theme initialization: localStorage > OS preference > dark default
+  var stored = null;
+  try { stored = localStorage.getItem("dash-theme-" + CASE_ID); } catch(e) {}
+  var resolved;
+  if (stored === "light" || stored === "dark") {
+    resolved = stored;
+  } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+    resolved = "light";
+  } else {
+    resolved = "dark";
+  }
+  setTheme(resolved);
+
+  var toggleBtn = document.getElementById("theme-toggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      var current = document.documentElement.getAttribute("data-theme") || "dark";
+      setTheme(current === "light" ? "dark" : "light");
+    });
+  }
+});
+</script>
+
+<script>
+(function() {
+  // ── Page router ────────────────────────────────────────────────────────
+  function showPage(pageId) {
+    document.querySelectorAll('.page-section').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    document.querySelectorAll('.sidebar-nav-link').forEach(function(el) {
+      el.classList.remove('active');
+      el.setAttribute('aria-current', 'false');
+    });
+    var page = document.getElementById('page-' + pageId);
+    if (page) { page.classList.add('active'); }
+    var link = document.querySelector('[data-page="' + pageId + '"]');
+    if (link) {
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    }
+    document.title = (link ? link.querySelector('.sidebar-nav-label').textContent.trim() : pageId)
+      + ' · {{ case.case_id | upper }} · Conectivo TaaS';
+    if (history.pushState) {
+      history.pushState(null, '', '?page=' + pageId);
+    }
+  }
+
+  document.querySelectorAll('.sidebar-nav-link[data-page]').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      showPage(link.getAttribute('data-page'));
+    });
+  });
+
+  var params = new URLSearchParams(window.location.search);
+  var initialPage = params.get('page') || 'overview';
+  showPage(initialPage);
+
+  // ── Collapsibles ───────────────────────────────────────────────────────
+  document.addEventListener('click', function(e) {
+    var trigger = e.target.closest('.collapsible-trigger');
+    if (!trigger) return;
+    trigger.classList.toggle('open');
+    var body = trigger.nextElementSibling;
+    if (body && body.classList.contains('collapsible-body')) {
+      body.classList.toggle('open');
+    }
+  });
+
+  // ── Period selector ────────────────────────────────────────────────────
+  document.querySelectorAll('.period-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.period-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      FilterState.set('period', btn.getAttribute('data-period'));
+    });
+  });
+})();
+
+// ── Filter state manager (US6) ──────────────────────────────────────────────
+var FilterState = (function() {
+  var STORAGE_KEY = 'dash-filters-{{ case.case_id }}';
+  var state = { period: 'weekly', channel: null, segment: null, cs_owner: null };
+
+  function load() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var stored = null;
+      try { stored = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+      var src = stored ? JSON.parse(stored) : null;
+      if (!src && params.get('period')) {
+        src = {
+          period: params.get('period'),
+          channel: params.get('channel'),
+          segment: params.get('segment'),
+          cs_owner: params.get('cs_owner'),
+        };
+      }
+      if (src) { Object.assign(state, src); }
+    } catch(e) {}
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    var params = new URLSearchParams();
+    Object.keys(state).forEach(function(k) { if (state[k]) params.set(k, state[k]); });
+    if (history.replaceState) {
+      var qs = params.toString();
+      var pageParam = new URLSearchParams(window.location.search).get('page');
+      if (pageParam) params.set('page', pageParam);
+      history.replaceState(null, '', '?' + params.toString());
+    }
+    dispatch();
+  }
+
+  function dispatch() {
+    var evt = new CustomEvent('filterchange', { detail: Object.assign({}, state) });
+    document.dispatchEvent(evt);
+    // Apply to .filterable rows
+    document.querySelectorAll('.filterable[data-channel]').forEach(function(row) {
+      var show = !state.channel || row.dataset.channel === state.channel;
+      row.classList.toggle('hidden-row', !show);
+    });
+    // Sync sidebar chips
+    if (state.channel) {
+      document.querySelectorAll('[data-filter-channel]').forEach(function(el) {
+        el.textContent = state.channel + ' ✕';
+      });
+    }
+    updateClearBtn();
+  }
+
+  function updateClearBtn() {
+    var activeCount = Object.values(state).filter(Boolean).filter(function(v) { return v !== 'weekly'; }).length;
+    var btn = document.getElementById('clear-all-filters');
+    if (btn) btn.style.display = activeCount >= 2 ? 'inline-flex' : 'none';
+  }
+
+  load();
+  dispatch();
+
+  return {
+    get: function(key) { return state[key]; },
+    set: function(key, val) { state[key] = val; save(); },
+    clear: function() { state = { period: 'weekly', channel: null, segment: null, cs_owner: null }; save(); },
+    getAll: function() { return Object.assign({}, state); },
+  };
+})();
+</script>
+
+</body>
+</html>

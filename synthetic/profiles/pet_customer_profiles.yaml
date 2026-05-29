@@ -1,0 +1,60 @@
+profiles:
+  - name: tutor_fiel
+    weight: 0.22
+    description: "Compra ração todo mês há 2+ anos. Clube ativo."
+    rfm:
+      recency_days:      { mean: 18,  std: 6  }
+      frequency_orders:  { mean: 24,  std: 5  }
+      monetary_ltv:      { mean: 4200, std: 900 }
+    churn_prob: 0.04
+    churn_type_if_churn: operational
+
+  - name: comprador_ocasional
+    weight: 0.31
+    description: "Compra 3–5x por ano, principalmente petiscos e higiene."
+    rfm:
+      recency_days:      { mean: 55,  std: 20 }
+      frequency_orders:  { mean: 6,   std: 2  }
+      monetary_ltv:      { mean: 950, std: 300 }
+    churn_prob: 0.18
+    churn_type_if_churn: product
+
+  - name: novo_cliente
+    weight: 0.18
+    description: "Primeira compra nos últimos 90 dias. Ainda sem padrão."
+    rfm:
+      recency_days:      { mean: 30,  std: 20  }
+      frequency_orders:  { mean: 1.5, std: 0.5 }
+      monetary_ltv:      { mean: 280, std: 120  }
+    churn_prob: 0.35
+    churn_type_if_churn: unclear
+
+  - name: risco_alto
+    weight: 0.14
+    description: "Comprava regularmente, frequência caiu nos últimos 60 dias."
+    rfm:
+      recency_days:      { mean: 70,   std: 15  }
+      frequency_orders:  { mean: 10,   std: 3   }
+      monetary_ltv:      { mean: 1800, std: 600 }
+    churn_prob: 0.68
+    churn_type_if_churn: product
+
+  - name: inativo_reativavel
+    weight: 0.09
+    description: "Sem compra há 120–180 dias. LTV histórico alto."
+    rfm:
+      recency_days:      { mean: 150,  std: 20  }
+      frequency_orders:  { mean: 14,   std: 4   }
+      monetary_ltv:      { mean: 2600, std: 800 }
+    churn_prob: 0.82
+    churn_type_if_churn: operational
+
+  - name: churned
+    weight: 0.06
+    description: "Sem compra há 180+ dias. Considera-se churned."
+    rfm:
+      recency_days:      { mean: 220, std: 40  }
+      frequency_orders:  { mean: 5,   std: 2   }
+      monetary_ltv:      { mean: 700, std: 350 }
+    churn_prob: 0.97
+    churn_type_if_churn: product

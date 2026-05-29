@@ -1,0 +1,42 @@
+{% from 'modules/_macros.html.j2' import kpi_card, status_badge %}
+
+<section aria-labelledby="overview-title">
+  <h1 class="section-title" id="overview-title">Visão Geral</h1>
+  <p class="section-subtitle">{{ case.vertical }} · Projeto iniciado em {{ case.project_start }}</p>
+
+  {% if overview is defined and overview.kpi_cards %}
+  <div class="kpi-strip">
+    {% for card in overview.kpi_cards %}
+    {{ kpi_card(
+        card.label,
+        card.value_str,
+        delta=card.get('delta_str'),
+        delta_direction=card.get('delta_direction', 'neutral'),
+        time_window=card.get('time_window'),
+        source_label=card.get('source_label')
+    ) }}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if overview is defined and overview.task_summary_cards %}
+  <h2 class="card-title" style="margin-bottom: var(--s4)">Módulos contratados</h2>
+  <div class="task-summary-grid">
+    {% for card in overview.task_summary_cards %}
+    <a class="task-summary-card" href="javascript:void(0)" onclick="document.querySelector('[data-page=\'{{ card.href_anchor | replace('page-', '') }}\']').click()">
+      <div class="task-id-label">{{ card.task_id }}</div>
+      <div class="task-kpi">{{ card.kpi_primary }}</div>
+      {% if card.get('delta') %}
+      <div class="task-delta {{ card.get('delta_direction', 'neutral') }}">{{ card.delta }}</div>
+      {% endif %}
+      <div style="margin-top: var(--s3)">{{ status_badge(card.status) }}</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Fallback: no overview data yet -->
+  <div class="card">
+    <p style="color: var(--muted)">Análises em andamento. Os módulos serão exibidos aqui quando concluídos.</p>
+  </div>
+  {% endif %}
+</section>

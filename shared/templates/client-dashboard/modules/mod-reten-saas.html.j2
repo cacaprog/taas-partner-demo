@@ -1,0 +1,315 @@
+{% from 'modules/_macros.html.j2' import kpi_card %}
+
+<section id="reten-001" aria-labelledby="reten-saas-title">
+  <h1 class="section-title" id="reten-saas-title">{{ task.label }}</h1>
+
+  {% if task.status_note %}
+  <p class="section-subtitle" style="color: var(--warning)">{{ task.status_note }}</p>
+  {% endif %}
+
+  {% if task.status == "ready" %}
+
+  {# ── KPI strip ────────────────────────────────────────────────────────────── #}
+  <div class="kpi-strip">
+    {% for m in task.insights %}
+      {{ kpi_card(m.label, m.value, m.unit, m.emphasis) }}
+    {% endfor %}
+  </div>
+
+  {# ── MRR donut chart ──────────────────────────────────────────────────────── #}
+  {% set mrr_chart = task.charts | selectattr("chart_id", "equalto", "reten-saas-mrr") | first | default(None) %}
+  {% if mrr_chart %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ mrr_chart.title }}</h2>
+    </div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="{{ mrr_chart.chart_id }}" role="img" aria-label="{{ mrr_chart.title }}"></canvas>
+      {% if mrr_chart.caption %}<p class="chart-caption">{{ mrr_chart.caption }}</p>{% endif %}
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ mrr_chart.config | tojson }};
+    new Chart(document.getElementById('{{ mrr_chart.chart_id }}'), cfg);
+  })();
+  </script>
+  {% endif %}
+
+  {# ── Interactive score table (SaaS columns) ───────────────────────────────── #}
+  {% if task.score_records and task.score_records | length > 0 %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Score de Churn — Contas em Risco</h2>
+    </div>
+
+    {# Renewal window filter chips #}
+    <div class="filter-chips" id="saas-renewal-filters">
+      <button class="chip active" data-renewal="all">Todos</button>
+      <button class="chip" data-renewal="30">&#8804;30 dias</button>
+      <button class="chip" data-renewal="60">31–60 dias</button>
+      <button class="chip" data-renewal="60plus">&gt; 60 dias</button>
+    </div>
+
+    {# CS owner select #}
+    <div style="display:flex; align-items:center; gap: var(--s3); margin-bottom: var(--s4)">
+      <label for="cs-owner-filter" style="font-size:12px; color:var(--muted)">CS Owner:</label>
+      <select id="cs-owner-filter" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-badge);color:var(--ink);font-family:var(--font-interface);font-size:12px;padding:4px 10px;cursor:pointer">
+        <option value="all">Todos</option>
+        {% set owners = [] %}
+        {% for r in task.score_records %}
+          {% if r.cs_owner and r.cs_owner not in owners %}
+            {% set _ = owners.append(r.cs_owner) %}
+          {% endif %}
+        {% endfor %}
+        {% for owner in owners %}
+        <option value="{{ owner }}">{{ owner }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="table-controls">
+      <span class="bulk-badge" id="saas-bulk-badge">{{ task.score_records | length }} contas</span>
+      <button class="btn btn-primary" id="saas-export-btn" onclick="saasExportSelected()">Exportar selecionados</button>
+    </div>
+
+    <script id="saas-score-data" type="application/json">{{ task.score_records | tojson }}</script>
+
+    <div style="overflow-x:auto">
+      <table class="data-table" id="saas-score-table" aria-label="Score de churn das contas SaaS">
+        <caption class="sr-only">Score de churn — lista de contas por risco de cancelamento</caption>
+        <thead>
+          <tr>
+            <th scope="col"><input type="checkbox" id="saas-select-all" aria-label="Selecionar todos"></th>
+            <th scope="col" data-col="account_name">Conta <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="score">Score <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="tier">Segmento <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="days_to_renewal">Renovação <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="mrr">MRR <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="cs_owner">CS Owner</th>
+            <th scope="col" data-col="recommended_action">Ação recomendada</th>
+          </tr>
+        </thead>
+        <tbody id="saas-score-tbody">
+          {% for r in task.score_records %}
+          <tr data-tier="{{ r.tier }}" data-renewal="{{ r.days_to_renewal or 9999 }}" data-cs="{{ r.cs_owner or '' }}" data-idx="{{ loop.index0 }}">
+            <td><input type="checkbox" class="saas-row-check" data-idx="{{ loop.index0 }}" aria-label="Selecionar {{ r.account_name or r.customer_id }}"></td>
+            <td>{{ r.account_name or r.customer_id }}</td>
+            <td><strong>{{ "%.2f" | format(r.score) }}</strong></td>
+            <td><span class="badge badge-{{ r.tier }}">{{ r.tier }}</span></td>
+            <td class="muted">{% if r.days_to_renewal is not none %}{{ r.days_to_renewal }}d{% else %}—{% endif %}</td>
+            <td class="muted">{% if r.mrr is not none %}R$ {{ "{:,.0f}".format(r.mrr) }}{% else %}—{% endif %}</td>
+            <td class="muted">{{ r.cs_owner or '—' }}</td>
+            <td>{{ r.recommended_action }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="saas-score-pagination">
+      <button class="page-btn" id="saas-prev-page" disabled>&#8249; Anterior</button>
+      <span id="saas-page-info">1 / 1</span>
+      <button class="page-btn" id="saas-next-page">Próxima &#8250;</button>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var PAGE_SIZE = 20;
+    var currentPage = 1;
+    var activeRenewal = 'all';
+    var activeCsOwner = 'all';
+    var sortCol = null, sortDir = 1;
+    var selected = new Set();
+
+    var tbody = document.getElementById('saas-score-tbody');
+    if (!tbody) return;
+    var allRows = Array.from(tbody.querySelectorAll('tr'));
+
+    function getVisibleRows() {
+      return allRows.filter(function(r) {
+        return !r.classList.contains('hidden-row');
+      });
+    }
+
+    function rowMatchesRenewal(r) {
+      if (activeRenewal === 'all') return true;
+      var days = parseInt(r.dataset.renewal, 10);
+      if (isNaN(days)) return activeRenewal === 'all';
+      if (activeRenewal === '30') return days <= 30;
+      if (activeRenewal === '60') return days >= 31 && days <= 60;
+      if (activeRenewal === '60plus') return days > 60;
+      return true;
+    }
+
+    function rowMatchesCs(r) {
+      if (activeCsOwner === 'all') return true;
+      return r.dataset.cs === activeCsOwner;
+    }
+
+    function applyFilter() {
+      allRows.forEach(function(r) {
+        var show = rowMatchesRenewal(r) && rowMatchesCs(r);
+        r.classList.toggle('hidden-row', !show);
+      });
+      currentPage = 1;
+      applyPagination();
+      updateBulkBadge();
+    }
+
+    function applyPagination() {
+      var visible = getVisibleRows();
+      var total = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+      if (currentPage > total) currentPage = total;
+      visible.forEach(function(r, i) {
+        var show = i >= (currentPage - 1) * PAGE_SIZE && i < currentPage * PAGE_SIZE;
+        r.style.display = show ? '' : 'none';
+      });
+      document.getElementById('saas-page-info').textContent = currentPage + ' / ' + total;
+      document.getElementById('saas-prev-page').disabled = currentPage <= 1;
+      document.getElementById('saas-next-page').disabled = currentPage >= total;
+    }
+
+    function updateBulkBadge() {
+      var badge = document.getElementById('saas-bulk-badge');
+      if (!badge) return;
+      if (selected.size > 0) {
+        badge.textContent = selected.size + ' contas selecionadas';
+        badge.classList.add('active');
+      } else {
+        badge.textContent = getVisibleRows().length + ' contas';
+        badge.classList.remove('active');
+      }
+    }
+
+    document.querySelectorAll('#saas-renewal-filters .chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('#saas-renewal-filters .chip').forEach(function(c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        activeRenewal = chip.dataset.renewal;
+        selected.clear();
+        applyFilter();
+      });
+    });
+
+    var csFilter = document.getElementById('cs-owner-filter');
+    if (csFilter) {
+      csFilter.addEventListener('change', function() {
+        activeCsOwner = csFilter.value;
+        selected.clear();
+        applyFilter();
+      });
+    }
+
+    document.getElementById('saas-prev-page').addEventListener('click', function() { currentPage--; applyPagination(); });
+    document.getElementById('saas-next-page').addEventListener('click', function() { currentPage++; applyPagination(); });
+
+    var selAll = document.getElementById('saas-select-all');
+    if (selAll) {
+      selAll.addEventListener('change', function() {
+        getVisibleRows().forEach(function(r) {
+          var cb = r.querySelector('.saas-row-check');
+          if (cb) {
+            cb.checked = selAll.checked;
+            var idx = r.dataset.idx;
+            if (selAll.checked) selected.add(idx); else selected.delete(idx);
+          }
+        });
+        updateBulkBadge();
+      });
+    }
+    tbody.addEventListener('change', function(e) {
+      if (!e.target.classList.contains('saas-row-check')) return;
+      var idx = e.target.dataset.idx;
+      if (e.target.checked) selected.add(idx); else selected.delete(idx);
+      updateBulkBadge();
+    });
+
+    window.saasExportSelected = function() {
+      var scoreDataEl = document.getElementById('saas-score-data');
+      if (!scoreDataEl) return;
+      var records = JSON.parse(scoreDataEl.textContent);
+      var toExport = selected.size > 0
+        ? records.filter(function(_, i) { return selected.has(String(i)); })
+        : records;
+      var cols = ['account_name', 'score', 'tier', 'days_to_renewal', 'mrr', 'cs_owner', 'recommended_action'];
+      var csv = cols.join(',') + '\n' + toExport.map(function(r) {
+        return cols.map(function(c) {
+          var v = r[c] == null ? '' : String(r[c]);
+          return v.includes(',') ? '"' + v + '"' : v;
+        }).join(',');
+      }).join('\n');
+      var a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'churn_scores_saas_export.csv';
+      a.click();
+    };
+
+    document.querySelectorAll('#saas-score-table th[data-col]').forEach(function(th) {
+      th.addEventListener('click', function() {
+        var col = th.dataset.col;
+        document.querySelectorAll('#saas-score-table th').forEach(function(h) { h.classList.remove('sorted'); });
+        if (sortCol === col) sortDir *= -1; else { sortCol = col; sortDir = 1; }
+        th.classList.add('sorted');
+        var icon = th.querySelector('.sort-icon');
+        if (icon) icon.textContent = sortDir === 1 ? '↑' : '↓';
+        var colIdx = Array.from(th.parentElement.cells).indexOf(th);
+        allRows.sort(function(a, b) {
+          var av = a.cells[colIdx] ? a.cells[colIdx].textContent.trim() : '';
+          var bv = b.cells[colIdx] ? b.cells[colIdx].textContent.trim() : '';
+          var n = parseFloat(av) - parseFloat(bv);
+          if (!isNaN(n)) return n * sortDir;
+          return av.localeCompare(bv) * sortDir;
+        });
+        allRows.forEach(function(r) { tbody.appendChild(r); });
+        applyFilter();
+      });
+    });
+
+    applyFilter();
+  })();
+  </script>
+  {% endif %}
+
+  {# ── Deliverables ─────────────────────────────────────────────────────────── #}
+  <div class="card" style="margin-top: var(--s6)">
+    <h2 class="card-title" style="margin-bottom: var(--s4)">Entregáveis</h2>
+    <div class="deliverable-list">
+      {% for d in task.deliverables %}
+      <div class="deliverable-item">
+        <div>
+          <div class="deliverable-name">{{ d.name }}</div>
+          <div class="deliverable-format">{{ d.format }} · <span class="badge badge-{{ d.status }}">{{ d.status }}</span></div>
+        </div>
+        {% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+        <a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'download.csv' }}">Baixar CSV</a>
+        {% endif %}
+      </div>
+      {% if d.import_guide %}
+      <div class="import-guide" style="padding: var(--s3) var(--s5)">
+        <div class="collapsible-trigger">Guia de importação ({{ d.import_guide.esp_name }})<span class="chevron">&#9660;</span></div>
+        <div class="collapsible-body"><ol>{% for step in d.import_guide.steps %}<li>{{ step }}</li>{% endfor %}</ol></div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  {% else %}
+  {# ── Pending / in_progress placeholder ───────────────────────────────────── #}
+  <div class="card" style="margin-top: var(--s6); text-align: center; padding: var(--s12) var(--s8)">
+    {% if task.status == "blocked" %}
+    <p style="color: var(--danger); font-size: 14px; margin-bottom: var(--s2)">Esta análise está bloqueada.</p>
+    {% else %}
+    <p style="color: var(--muted); font-size: 14px; margin-bottom: var(--s2)">
+      {% if task.status == "in_progress" %}Análise em andamento…{% else %}Análise pendente de início.{% endif %}
+    </p>
+    {% endif %}
+    {% if task.status_note %}
+    <p style="color: var(--subtle); font-size: 13px">{{ task.status_note }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</section>

@@ -1,0 +1,38 @@
+{
+  "case_id": "dp-moda-001",
+  "task_id": "RETEN-001",
+  "gate": 2,
+  "timestamp": "2026-05-28T23:59:47.317132",
+  "status": "PASSED",
+  "checks": [
+    {
+      "name": "missing_rate",
+      "threshold": 0.2,
+      "passed": true,
+      "high_missing_features": {}
+    },
+    {
+      "name": "leakage_check",
+      "threshold": 0.95,
+      "passed": true,
+      "blocking": false,
+      "leaked_features": {}
+    },
+    {
+      "name": "psi_check",
+      "threshold": 0.2,
+      "passed": true,
+      "high_psi_features": {}
+    },
+    {
+      "name": "churn_volume",
+      "n_churn_events": 2841,
+      "threshold": 100,
+      "passed": true
+    }
+  ],
+  "warnings": [],
+  "blocking_issues": [],
+  "reviewer": "Cairo Cananéa",
+  "decision": "APPROVED_FOR_DELIVERY"
+}

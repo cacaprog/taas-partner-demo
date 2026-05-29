@@ -1,0 +1,48 @@
+{# Header - freshness_status and freshness_status_label are expected as template
+   context variables set by DashboardGenerator. Defaults: "updated" / "Atualizado". #}
+<header class="global-header" role="banner">
+  <div>
+    <div class="case-label">{{ case.case_id | upper }} — {{ case.vertical }}</div>
+    <div class="case-meta">{{ case.status }}</div>
+  </div>
+
+  <div class="header-spacer"></div>
+
+  {% if freshness is defined %}
+  <div class="freshness-indicator"
+       data-status="{{ freshness_status | default('updated') }}"
+       tabindex="0"
+       aria-label="Status dos dados: {{ freshness_status_label | default('Atualizado') }}. Última análise: {{ freshness.last_run[:10] if freshness.last_run else generated_at }}">
+    <div class="freshness-dot" data-status="{{ freshness_status | default('updated') }}"></div>
+    <span class="freshness-label">{{ freshness_status_label | default('Atualizado') }}</span>
+
+    <div class="freshness-tooltip" role="tooltip">
+      <table>
+        <tr><td colspan="2" style="color:var(--muted);padding-bottom:6px">Fontes de dados</td></tr>
+        {% for src in freshness.data_sources %}
+        <tr>
+          <td>{{ src.name }}</td>
+          <td>{{ src.date[:10] if src.date else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2" style="color:var(--subtle)">Sem detalhes de fonte disponíveis</td></tr>
+        {% endfor %}
+      </table>
+      <div class="tooltip-footer">
+        Próxima análise: {{ freshness.next_scheduled_run[:10] if freshness.next_scheduled_run else '—' }}<br>
+        {% if freshness.score_coverage < 1.0 %}
+        Score cobre {{ (freshness.score_coverage * 100) | int }}% dos clientes ativos<br>
+        {% endif %}
+        {% for k, v in freshness.model_versions.items() %}
+        {{ k }}: {{ v }}{% if not loop.last %} · {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <button id="theme-toggle" aria-pressed="false" aria-label="Alternar para modo claro">
+    <span class="icon-sun" aria-hidden="true">&#9728;</span>
+    <span class="icon-moon" aria-hidden="true">&#9790;</span>
+  </button>
+</header>

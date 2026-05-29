@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+.venv/
+venv/
+env/
+ENV/
+
+# ── Data — never commit raw or processed data ─────────────────────────────────
+# Raw client/synthetic data (can be large; regenerate with synthetic/run_all.py)
+cases/*/data/raw/
+cases/*/data/interim/
+cases/*/data/processed/
+
+# ── Model artifacts ────────────────────────────────────────────────────────────
+cases/*/models/
+*.pkl
+*.joblib
+*.h5
+*.onnx
+*.pt
+*.safetensors
+
+# ── Notebooks (process artifacts, not deliverables) ───────────────────────────
+*.ipynb
+cases/*/notebooks/
+synthetic/notebooks/
+
+# ── Generated output files ────────────────────────────────────────────────────
+# Score and ranking CSVs — look like real client data; regenerate by running pipeline
+cases/*/outputs/*.csv
+
+# Internal analysis dashboards (large — 4-5MB each; regenerate by running pipeline)
+# dashboard_client.html is intentionally KEPT: it is the public demo deliverable.
+cases/*/outputs/dashboard_churn.html
+cases/*/outputs/dashboard_sdr.html
+cases/*/outputs/dashboard_segments.html
+cases/*/outputs/cohort_dashboard.html
+
+# Any other generated HTML outputs except dashboard_client.html
+cases/*/outputs/dashboard_*.html
+!cases/*/outputs/dashboard_client.html
+
+# Parquet files anywhere outside data/ (belt-and-suspenders)
+cases/*/outputs/*.parquet
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+.env.*
+*.env
+secrets.yaml
+secrets.yml
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*.swo
+
+# ── IDEs ──────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+
+# ── Test artifacts ────────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/

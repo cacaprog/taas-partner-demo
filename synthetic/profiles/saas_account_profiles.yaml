@@ -1,0 +1,36 @@
+profiles:
+  - name: smb
+    weight: 0.62
+    description: "Small and mid-size business. Higher churn, lower MRR."
+    mrr_range: [800, 3500]
+    plan: starter
+    churn_rate_annual: 0.26
+    product_health:
+      login_days_per_week:    { healthy: 3.5, churning: 1.0 }
+      features_used_per_day:  { healthy: 5,   churning: 1   }
+      support_tickets_monthly: { healthy: 1.0, churning: 3.0 }
+    churn_signal_start_days: 60
+
+  - name: mid_market
+    weight: 0.30
+    description: "Mid-market accounts. Moderate churn, dedicated CS."
+    mrr_range: [3500, 12000]
+    plan: growth
+    churn_rate_annual: 0.15
+    product_health:
+      login_days_per_week:    { healthy: 4.5, churning: 1.5 }
+      features_used_per_day:  { healthy: 7,   churning: 2   }
+      support_tickets_monthly: { healthy: 0.8, churning: 2.0 }
+    churn_signal_start_days: 90
+
+  - name: enterprise
+    weight: 0.08
+    description: "Enterprise accounts. Low churn, high MRR, dedicated AE."
+    mrr_range: [12000, 35000]
+    plan: enterprise
+    churn_rate_annual: 0.07
+    product_health:
+      login_days_per_week:    { healthy: 5.0, churning: 2.0 }
+      features_used_per_day:  { healthy: 9,   churning: 3   }
+      support_tickets_monthly: { healthy: 0.5, churning: 1.5 }
+    churn_signal_start_days: 120

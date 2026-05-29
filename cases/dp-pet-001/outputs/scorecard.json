@@ -1,0 +1,18 @@
+{
+  "case_id": "dp-pet-001",
+  "task_id": "DIAG-001",
+  "generated_at": "2026-05-29T14:36:53.266291",
+  "gate1_status": "PASSED_WITH_WARNINGS",
+  "quality_metrics": {
+    "vertical": "ecommerce-pet",
+    "computed_at": "2026-05-29T14:36:53.265214",
+    "customer_id_fill_rate": 0.722,
+    "channel_source_fill_rate": 0.783,
+    "history_months": 30.4,
+    "gmv_positive_rate": 1.0,
+    "avg_order_value": 184.98,
+    "total_rows": 39255,
+    "gate1_status": "PASSED_WITH_WARNINGS"
+  },
+  "decision": "APPROVED_WITH_CAVEATS"
+}

@@ -1,0 +1,149 @@
+{% from 'modules/_macros.html.j2' import kpi_card, status_badge %}
+
+<section id="diag-001" aria-labelledby="diag-title">
+  <h1 class="section-title" id="diag-title">{{ task.label }}</h1>
+  <p class="section-subtitle">Diagnóstico de qualidade e viabilidade das fontes de dados</p>
+
+  {% if task.status_note %}
+  <div class="card" style="border-left: 3px solid var(--warning); margin-bottom: var(--s6)">
+    <p style="color: var(--muted)">{{ task.status_note }}</p>
+  </div>
+  {% endif %}
+
+  <div style="display:flex; align-items:center; gap: var(--s3); margin-bottom: var(--s6)">
+    {{ status_badge(task.status) }}
+  </div>
+
+  {% if task.status == "ready" %}
+
+  {# KPI strip #}
+  <div class="kpi-strip">
+    {% for m in task.insights %}
+    {{ kpi_card(m.label, m.value, m.unit, m.emphasis) }}
+    {% endfor %}
+  </div>
+
+  {# Data quality chart #}
+  {% for chart in task.charts %}
+  {% if chart.chart_id == "diag-quality-bar" %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ chart.title }}</h2>
+    </div>
+    <div class="chart-wrap" style="height: 220px">
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"
+        data-dark-colors="{{ chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ chart.light_colors | default([]) | tojson }}"></canvas>
+    </div>
+    {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ chart.config | tojson }};
+    var ctx = document.getElementById('{{ chart.chart_id }}');
+    window.dashCharts["{{ chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
+  })();
+  </script>
+  {% endif %}
+  {% endfor %}
+
+  {# Source scorecard table #}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Scorecard por Fonte</h2>
+    </div>
+    <div style="overflow-x: auto">
+      <table class="scorecard-table">
+        <thead>
+          <tr>
+            <th scope="col">Fonte</th>
+            <th scope="col">Completude</th>
+            <th scope="col">Consistência</th>
+            <th scope="col">Temporalidade</th>
+            <th scope="col">Granularidade</th>
+            <th scope="col">Nota geral</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if task.source_scorecard %}
+          {% for row in task.source_scorecard %}
+          {% set high = row.nota_geral >= 85 %}
+          {% set med  = row.nota_geral >= 65 and row.nota_geral < 85 %}
+          <tr>
+            <td style="font-weight:500">{{ row.source }}</td>
+            <td class="score-cell {% if row.completude >= 85 %}score-high{% elif row.completude >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.completude }}</td>
+            <td class="score-cell {% if row.consistencia >= 85 %}score-high{% elif row.consistencia >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.consistencia }}</td>
+            <td class="score-cell {% if row.temporalidade >= 85 %}score-high{% elif row.temporalidade >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.temporalidade }}</td>
+            <td class="score-cell {% if row.granularidade >= 85 %}score-high{% elif row.granularidade >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.granularidade }}</td>
+            <td class="score-cell {% if high %}score-high{% elif med %}score-medium{% else %}score-low{% endif %}"><strong>{{ row.nota_geral }}</strong></td>
+            <td><span class="badge badge-{{ 'ready' if row.status == 'ok' else ('in_progress' if row.status == 'warning' else 'blocked') }}">{{ row.status }}</span></td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="7" style="color: var(--subtle); font-size: 12px; text-align:center; padding: var(--s6)">
+              Dados de scorecard por fonte não disponíveis.
+            </td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td colspan="7" style="color: var(--subtle); font-size: 11px; padding-top: var(--s4)">
+              Detalhamento completo disponível no relatório de diagnóstico anexo.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# Gap list from insights #}
+  {% set risk_insight = task.insights | selectattr('label', 'equalto', 'Riscos identificados') | first %}
+  {% if risk_insight and risk_insight.value != '0' %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Pontos de Atenção</h2>
+    </div>
+    <div class="gap-list">
+      <div class="gap-item risk">
+        <div class="gap-item-title">{{ risk_insight.value }} riscos identificados</div>
+        <div class="gap-item-desc">Consulte o relatório detalhado para descrição e recomendações de cada gap.</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# Deliverables #}
+  {% if task.deliverables %}
+  <div class="card" style="margin-top: var(--s6)">
+    <h2 class="card-title" style="margin-bottom: var(--s4)">Entregáveis</h2>
+    <div class="deliverable-list">
+      {% for d in task.deliverables %}
+      <div class="deliverable-item">
+        <div>
+          <div class="deliverable-name">{{ d.name }}</div>
+          <div class="deliverable-format">{{ d.format }} · {{ status_badge(d.status) }}</div>
+        </div>
+        {% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+        <a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'download.csv' }}">Baixar</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  {# Not ready state #}
+  <div class="card">
+    <div style="text-align:center; padding: var(--s10) 0; color: var(--muted)">
+      <div style="font-size: 32px; margin-bottom: var(--s4)">⏳</div>
+      <div style="font-size: 14px">Este módulo estará disponível após a conclusão do diagnóstico.</div>
+      {% if task.status_note %}
+      <div style="margin-top: var(--s3); font-size: 12px; color: var(--subtle)">{{ task.status_note }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+</section>
