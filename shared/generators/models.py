@@ -29,6 +29,8 @@ class EmbeddedChart(TypedDict):
     title: str
     config: dict            # Chart.js config object
     caption: str | None
+    dark_colors: list[str]  # per-dataset colors for dark mode
+    light_colors: list[str] # per-dataset colors for light mode
 
 
 class Deliverable(TypedDict):
@@ -111,6 +113,16 @@ class CohortChannel(TypedDict):
     expected_ltv_impact: float | None
 
 
+class ScorecardRow(TypedDict):
+    source: str
+    completude: int       # 0-100
+    consistencia: int     # 0-100
+    temporalidade: int    # 0-100
+    granularidade: int    # 0-100
+    nota_geral: int       # 0-100
+    status: Literal["ok", "warning", "blocked"]
+
+
 class RFMSegment(TypedDict):
     name: str
     pct_of_base: float
@@ -138,6 +150,7 @@ class TaskSection(TypedDict):
     winback_segments: list[WinBackSegment] | None
     cohort_channels: list[CohortChannel] | None
     rfm_segments: list[RFMSegment] | None
+    source_scorecard: list[ScorecardRow] | None
 
 
 class CaseSummary(TypedDict):

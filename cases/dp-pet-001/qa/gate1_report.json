@@ -1,7 +1,7 @@
 {
   "case_id": "dp-pet-001",
   "gate": 1,
-  "timestamp": "2026-05-28T23:13:24.760512",
+  "timestamp": "2026-05-29T14:36:53.195861",
   "status": "PASSED_WITH_WARNINGS",
   "checks": [
     {

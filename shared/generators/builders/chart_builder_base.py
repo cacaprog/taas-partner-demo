@@ -1,5 +1,10 @@
 from __future__ import annotations
-from typing import Any
+import json
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..models import EmbeddedChart
+    from ..theme_palette import ThemePalette
 
 # Dark-theme palette constants
 DARK_PALETTE = {
@@ -143,3 +148,79 @@ def build_chartjs_doughnut_config(
     if extra_options:
         cfg["options"].update(extra_options)
     return cfg
+
+
+# ── T003: Dual-palette canvas helpers ─────────────────────────────────────────
+
+def build_dual_palette_canvas_attrs(chart: "EmbeddedChart") -> dict:
+    return {
+        "data-dark-colors": json.dumps(chart["dark_colors"]),
+        "data-light-colors": json.dumps(chart["light_colors"]),
+    }
+
+
+def validate_palette_parity(chart: "EmbeddedChart") -> None:
+    if len(chart["dark_colors"]) != len(chart["light_colors"]):
+        raise ValueError(
+            f"Palette parity violation for chart '{chart['chart_id']}': "
+            f"dark_colors has {len(chart['dark_colors'])} items, "
+            f"light_colors has {len(chart['light_colors'])} items"
+        )
+
+
+# ── T004: Palette-aware config builders ───────────────────────────────────────
+
+def build_chartjs_line_config_with_palette(
+    labels: list[str],
+    datasets: list[dict],
+    dark_palette: "ThemePalette",
+    light_palette: "ThemePalette",
+    palette_field: str = "channel_series",
+    y_title: str = "",
+    x_title: str = "",
+    title: str = "",
+    legend: bool = True,
+    extra_options: dict | None = None,
+) -> tuple[ChartConfig, list[str], list[str]]:
+    dark_colors = list(dark_palette[palette_field]) if isinstance(dark_palette[palette_field], list) else [dark_palette[palette_field]]
+    light_colors = list(light_palette[palette_field]) if isinstance(light_palette[palette_field], list) else [light_palette[palette_field]]
+    config = build_chartjs_line_config(
+        labels=labels,
+        datasets=datasets,
+        y_title=y_title,
+        x_title=x_title,
+        title=title,
+        legend=legend,
+        extra_options=extra_options,
+    )
+    return config, dark_colors[:len(datasets)], light_colors[:len(datasets)]
+
+
+def build_chartjs_bar_config_with_palette(
+    labels: list[str],
+    datasets: list[dict],
+    dark_palette: "ThemePalette",
+    light_palette: "ThemePalette",
+    palette_field: str = "channel_series",
+    y_title: str = "",
+    x_title: str = "",
+    title: str = "",
+    horizontal: bool = False,
+    stacked: bool = False,
+    legend: bool = False,
+    extra_options: dict | None = None,
+) -> tuple[ChartConfig, list[str], list[str]]:
+    dark_colors = list(dark_palette[palette_field]) if isinstance(dark_palette[palette_field], list) else [dark_palette[palette_field]]
+    light_colors = list(light_palette[palette_field]) if isinstance(light_palette[palette_field], list) else [light_palette[palette_field]]
+    config = build_chartjs_bar_config(
+        labels=labels,
+        datasets=datasets,
+        y_title=y_title,
+        x_title=x_title,
+        title=title,
+        horizontal=horizontal,
+        stacked=stacked,
+        legend=legend,
+        extra_options=extra_options,
+    )
+    return config, dark_colors[:len(datasets)], light_colors[:len(datasets)]

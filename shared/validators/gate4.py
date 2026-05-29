@@ -43,7 +43,7 @@ def check_score_file_schema(score_file_path: str, vertical: str) -> dict:
 
 def check_customer_coverage(score_df: pd.DataFrame, active_df: pd.DataFrame,
                              id_col: str, threshold: float = 0.95) -> dict:
-    n_active = len(active_df)
+    n_active = active_df[id_col].nunique() if id_col in active_df.columns else len(active_df)
     if n_active == 0:
         return {"name": "customer_coverage", "passed": True, "note": "no active customers"}
     n_covered = score_df[id_col].nunique() if id_col in score_df.columns else 0

@@ -71,14 +71,17 @@
   <div class="card" style="margin-top: var(--s6)">
     <div class="card-header"><h2 class="card-title">{{ chart.title }}</h2></div>
     <div class="chart-wrap" style="height: 260px">
-      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"></canvas>
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"
+        data-dark-colors="{{ chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ chart.light_colors | default([]) | tojson }}"></canvas>
     </div>
     {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
   </div>
   <script>
   (function(){
     var cfg = {{ chart.config | tojson }};
-    new Chart(document.getElementById('{{ chart.chart_id }}'), cfg);
+    var ctx = document.getElementById('{{ chart.chart_id }}');
+    window.dashCharts["{{ chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
   })();
   </script>
   {% endif %}

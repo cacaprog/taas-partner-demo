@@ -1,0 +1,54 @@
+{
+  "case_id": "dp-saas-001",
+  "task_id": "AQUIS-001",
+  "gate": 3,
+  "timestamp": "2026-05-29T14:42:57.043920",
+  "status": "BLOCKED",
+  "checks": [
+    {
+      "name": "auc_roc",
+      "value": 0.5092,
+      "threshold": 0.6,
+      "passed": false,
+      "blocking": true
+    },
+    {
+      "name": "precision_top20",
+      "value": 0.1806,
+      "threshold": 0.55,
+      "passed": false,
+      "blocking": false
+    },
+    {
+      "name": "ks_statistic",
+      "value": 0.0838,
+      "threshold": 0.25,
+      "passed": false,
+      "blocking": false
+    },
+    {
+      "name": "brier_score",
+      "value": 0.1464,
+      "threshold": 0.2,
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "name": "lift_decile1",
+      "value": 1.0656,
+      "threshold": 2.0,
+      "passed": false,
+      "blocking": false
+    }
+  ],
+  "warnings": [
+    "precision_top20",
+    "ks_statistic",
+    "lift_decile1"
+  ],
+  "blocking_issues": [
+    "auc_roc"
+  ],
+  "reviewer": "Cairo Cananéa",
+  "decision": "BLOCKED_PENDING_REVIEW"
+}

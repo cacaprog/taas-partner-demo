@@ -17,10 +17,10 @@ cases:
     delivered_at: '2026-05-28'
     depends_on: DIAG-001
   - id: AQUIS-002
-    status: in_progress
+    status: completed
     started_at: '2026-05-15'
     deadline: '2026-06-30'
-    delivered_at: null
+    delivered_at: '2026-05-29'
     depends_on: DIAG-001
   payment:
     step_1:

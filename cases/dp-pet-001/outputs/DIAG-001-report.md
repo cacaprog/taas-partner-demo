@@ -1,6 +1,6 @@
 # Data Readiness Report — dp-pet-001
 
-**Gerado em:** 2026-05-28
+**Gerado em:** 2026-05-29
 **Preparado por:** Cairo Cananéa
 **Vertical:** ecommerce-pet
 

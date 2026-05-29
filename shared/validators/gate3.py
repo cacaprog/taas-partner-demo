@@ -56,7 +56,7 @@ def check_lift_decile1(value: float, threshold: float = 2.0) -> dict:
 
 
 def run_gate3(case_id: str, task_id: str, metrics_json_path: str,
-              qa_dir: str | None = None) -> dict:
+              qa_dir: str | None = None, auc_threshold: float = 0.70) -> dict:
     path = Path(metrics_json_path)
     if not path.exists():
         report = {
@@ -75,7 +75,7 @@ def run_gate3(case_id: str, task_id: str, metrics_json_path: str,
 
     checks = []
     if "auc_roc" in metrics:
-        checks.append(check_auc_roc(metrics["auc_roc"]))
+        checks.append(check_auc_roc(metrics["auc_roc"], threshold=auc_threshold))
     if "precision_top20" in metrics:
         checks.append(check_precision_top20(metrics["precision_top20"]))
     if "ks_statistic" in metrics:

@@ -31,14 +31,17 @@
       <h2 class="card-title">{{ chart.title }}</h2>
     </div>
     <div class="chart-wrap" style="height: 220px">
-      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"></canvas>
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"
+        data-dark-colors="{{ chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ chart.light_colors | default([]) | tojson }}"></canvas>
     </div>
     {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
   </div>
   <script>
   (function(){
     var cfg = {{ chart.config | tojson }};
-    new Chart(document.getElementById('{{ chart.chart_id }}'), cfg);
+    var ctx = document.getElementById('{{ chart.chart_id }}');
+    window.dashCharts["{{ chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
   })();
   </script>
   {% endif %}
@@ -63,20 +66,27 @@
           </tr>
         </thead>
         <tbody>
-          {% for m in task.insights %}
-          {% if loop.index == 1 %}{# Show at least one row based on available insight data #}
+          {% if task.source_scorecard %}
+          {% for row in task.source_scorecard %}
+          {% set high = row.nota_geral >= 85 %}
+          {% set med  = row.nota_geral >= 65 and row.nota_geral < 85 %}
           <tr>
-            <td style="font-weight:500">Fontes avaliadas</td>
-            <td class="score-cell {% if m.emphasis == 'positive' %}score-high{% elif m.emphasis == 'warning' %}score-medium{% else %}score-low{% endif %}">—</td>
-            <td class="score-cell">—</td>
-            <td class="score-cell">—</td>
-            <td class="score-cell">—</td>
-            <td class="score-cell {% if m.emphasis == 'positive' %}score-high{% elif m.emphasis == 'warning' %}score-medium{% else %}score-low{% endif %}">{{ m.value }}</td>
-            <td><span class="badge {% if m.emphasis == 'positive' %}badge-ready{% elif m.emphasis == 'warning' %}badge-in_progress{% else %}badge-blocked{% endif %}">{{ m.value }}</span></td>
+            <td style="font-weight:500">{{ row.source }}</td>
+            <td class="score-cell {% if row.completude >= 85 %}score-high{% elif row.completude >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.completude }}</td>
+            <td class="score-cell {% if row.consistencia >= 85 %}score-high{% elif row.consistencia >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.consistencia }}</td>
+            <td class="score-cell {% if row.temporalidade >= 85 %}score-high{% elif row.temporalidade >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.temporalidade }}</td>
+            <td class="score-cell {% if row.granularidade >= 85 %}score-high{% elif row.granularidade >= 65 %}score-medium{% else %}score-low{% endif %}">{{ row.granularidade }}</td>
+            <td class="score-cell {% if high %}score-high{% elif med %}score-medium{% else %}score-low{% endif %}"><strong>{{ row.nota_geral }}</strong></td>
+            <td><span class="badge badge-{{ 'ready' if row.status == 'ok' else ('in_progress' if row.status == 'warning' else 'blocked') }}">{{ row.status }}</span></td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="7" style="color: var(--subtle); font-size: 12px; text-align:center; padding: var(--s6)">
+              Dados de scorecard por fonte não disponíveis.
+            </td>
           </tr>
           {% endif %}
-          {% endfor %}
-          {# Actual rows come from scorecard when available #}
           <tr>
             <td colspan="7" style="color: var(--subtle); font-size: 11px; padding-top: var(--s4)">
               Detalhamento completo disponível no relatório de diagnóstico anexo.

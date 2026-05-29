@@ -25,8 +25,17 @@ def build(case_id: str) -> list[InsightMetric]:
     warnings = len(gate1.get("warnings", []))
     blocking = len(gate1.get("blocking_issues", []))
 
+    # "sources" key doesn't exist in current pipeline output; fall back to the
+    # diag_scorecard builder count rather than the number of gate1 checks.
     sources = scorecard.get("sources", [])
-    sources_count = str(len(sources)) if sources else str(total or "—")
+    if sources:
+        sources_count = str(len(sources))
+    else:
+        try:
+            from ..diag_scorecard import build as _sc_build
+            sources_count = str(len(_sc_build(case_id)))
+        except Exception:
+            sources_count = str(total or "—")
 
     return [
         InsightMetric(

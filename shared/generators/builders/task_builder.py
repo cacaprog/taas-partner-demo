@@ -7,6 +7,7 @@ from ..readers.parquet_reader import read_churn_history, read_cohort_by_channel
 from .deliverable_builder import DeliverableBuilder
 from .insights import diag_insights, reten_insights, aquis001_insights, aquis002_insights, expan001_insights
 from .charts import diag_charts, reten_charts, aquis001_charts, aquis002_charts, expan001_charts
+from .diag_scorecard import build as build_diag_scorecard
 
 _TASK_LABELS = {
     "DIAG-001": "Diagnóstico de Dados",
@@ -51,6 +52,7 @@ class TaskSectionBuilder:
             winback_segments = None
             cohort_channels = None
             rfm_segments = None
+            source_scorecard = None
 
             if dash_status == "ready" and task_id in ("RETEN-001", "AQUIS-001"):
                 try:
@@ -79,6 +81,12 @@ class TaskSectionBuilder:
                 except Exception:
                     cohort_channels = []
 
+            if task_id == "DIAG-001" and dash_status == "ready":
+                try:
+                    source_scorecard = build_diag_scorecard(self.case_id)
+                except Exception:
+                    source_scorecard = []
+
             sections.append(TaskSection(
                 task_id=task_id,
                 label=_TASK_LABELS.get(task_id, task_id),
@@ -92,6 +100,7 @@ class TaskSectionBuilder:
                 winback_segments=winback_segments,
                 cohort_channels=cohort_channels,
                 rfm_segments=rfm_segments,
+                source_scorecard=source_scorecard,
             ))
         return sections
 

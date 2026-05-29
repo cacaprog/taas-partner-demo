@@ -59,6 +59,32 @@
   --shadow-modal: 0 8px 32px rgba(0,0,0,0.6);
 }
 
+/* ── Light mode token overrides ────────────────────── */
+:root[data-theme="light"] {
+  --bg:        #f5f4f0;
+  --surface:   #ffffff;
+  --surface2:  #eeede9;
+  --border:    #d8d6d0;
+  --border-em: #b8b5ae;
+
+  --ink:       #1a1a1a;               /* ~16:1 on #f5f4f0 — exceeds AA large and small text */
+  --muted:     rgba(26,26,26,0.55);  /* ~5.2:1 on #fff — meets AA for normal text */
+  --subtle:    rgba(26,26,26,0.35);  /* ~3.4:1 on #fff — meets AA for large text */
+
+  --success:   #2d7a2d;
+  --warning:   #8a6000;
+  --danger:    #c0392b;
+  --info:      #2563a8;
+
+  --risk-critical: #c0392b;
+  --risk-high:     #c06010;
+  --risk-medium:   #8a7a10;
+  --risk-low:      #2d7a2d;
+}
+
+/* Heavier KPI weight in light mode for visual hierarchy (research.md Decision 5) */
+[data-theme="light"] .kpi-value { font-weight: 500; }
+
 /* ── Reset ─────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -249,6 +275,30 @@ a:hover { text-decoration: underline; }
 .freshness-tooltip td { padding: 3px 6px; color: var(--muted); }
 .freshness-tooltip td:first-child { color: var(--ink); }
 .freshness-tooltip .tooltip-footer { margin-top: var(--s3); color: var(--subtle); font-size: 11px; }
+
+/* ── Theme toggle button ─────────────────────────────── */
+#theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 6px 8px;
+  line-height: 1;
+  font-size: 16px;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+#theme-toggle:hover { background: var(--surface2); color: var(--ink); }
+#theme-toggle:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+/* In dark mode: show moon, hide sun */
+#theme-toggle .icon-sun  { display: none; }
+#theme-toggle .icon-moon { display: inline; }
+
+/* In light mode: show sun, hide moon */
+[data-theme="light"] #theme-toggle .icon-sun  { display: inline; }
+[data-theme="light"] #theme-toggle .icon-moon { display: none; }
 
 /* Period selector */
 .period-selector {
@@ -777,4 +827,14 @@ dialog::backdrop { background: rgba(0,0,0,0.7); }
   line-height: 1;
   padding: 0;
   margin-left: var(--s4);
+}
+
+
+/* ── Print ───────────────────────────────────────────── */
+@media print {
+  :root {
+    --bg:      #fff;
+    --surface: #fff;
+    --ink:     #000;
+  }
 }

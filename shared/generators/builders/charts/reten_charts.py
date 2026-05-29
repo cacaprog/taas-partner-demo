@@ -6,15 +6,11 @@ from ...models import EmbeddedChart
 from ..chart_builder_base import (
     build_chartjs_bar_config,
     build_chartjs_line_config,
+    validate_palette_parity,
 )
 from ...readers.parquet_reader import read_churn_history
+from ...theme_palette import DARK_PALETTE, LIGHT_PALETTE
 
-_RISK_COLORS = {
-    "critical": "#e05252",
-    "high":     "#e09252",
-    "medium":   "#d4c45a",
-    "low":      "#7db87d",
-}
 _SEGMENT_ORDER = ["critical", "high", "medium", "low"]
 
 
@@ -31,26 +27,46 @@ def build(case_id: str) -> list[EmbeddedChart]:
 
             if seg_col:
                 counts = df[seg_col].value_counts()
-                # keep canonical order
                 labels = [s for s in _SEGMENT_ORDER if s in counts.index]
                 values = [int(counts[s]) for s in labels]
-                colors = [_RISK_COLORS[s] for s in labels]
+                dark_tier_colors = DARK_PALETTE["risk_tiers"]
+                light_tier_colors = LIGHT_PALETTE["risk_tiers"]
+
+                # One dataset per tier so theme system can address each by index
+                datasets = []
+                dark_colors: list[str] = []
+                for i, (label, value) in enumerate(zip(labels, values)):
+                    tier_idx = _SEGMENT_ORDER.index(label)
+                    dc = dark_tier_colors[tier_idx]
+                    data = [0] * len(labels)
+                    data[i] = value
+                    datasets.append({
+                        "label": label,
+                        "data": data,
+                        "backgroundColor": dc,
+                        "borderWidth": 0,
+                    })
+                    dark_colors.append(dc)
+
+                light_colors = [light_tier_colors[_SEGMENT_ORDER.index(l)] for l in labels]
+
                 config = build_chartjs_bar_config(
                     labels=labels,
-                    datasets=[{
-                        "label": "Customers",
-                        "data": values,
-                        "backgroundColor": colors,
-                        "borderWidth": 0,
-                    }],
+                    datasets=datasets,
                     horizontal=True,
+                    stacked=True,
+                    legend=False,
                 )
-                charts.append(EmbeddedChart(
+                chart = EmbeddedChart(
                     chart_id="reten-risk-dist",
                     title="Risk Segment Distribution",
                     config=config,
                     caption=None,
-                ))
+                    dark_colors=dark_colors,
+                    light_colors=light_colors,
+                )
+                validate_palette_parity(chart)
+                charts.append(chart)
 
             # ── b) Score distribution histogram ───────────────────────────────
             if score_col:
@@ -66,16 +82,20 @@ def build(case_id: str) -> list[EmbeddedChart]:
                     datasets=[{
                         "label": "Customers",
                         "data": bin_counts,
-                        "backgroundColor": "#6b9fd4",
+                        "backgroundColor": DARK_PALETTE["trend_primary"],
                         "borderWidth": 0,
                     }],
                 )
-                charts.append(EmbeddedChart(
+                hist_chart = EmbeddedChart(
                     chart_id="reten-score-hist",
                     title="Churn Score Distribution",
                     config=config_hist,
                     caption="Scores near 1 indicate high churn risk.",
-                ))
+                    dark_colors=[DARK_PALETTE["trend_primary"]],
+                    light_colors=[LIGHT_PALETTE["trend_primary"]],
+                )
+                validate_palette_parity(hist_chart)
+                charts.append(hist_chart)
         except Exception:
             pass
 
@@ -90,17 +110,17 @@ def build(case_id: str) -> list[EmbeddedChart]:
             extra_options = {
                 "scales": {
                     "x": {
-                        "grid": {"color": "rgba(255,255,255,0.06)"},
-                        "ticks": {"color": "#5a5a5a"},
+                        "grid": {"color": DARK_PALETTE["grid_color"]},
+                        "ticks": {"color": DARK_PALETTE["tick_color"]},
                     },
                     "y": {
-                        "grid": {"color": "rgba(255,255,255,0.06)"},
-                        "ticks": {"color": "#5a5a5a"},
+                        "grid": {"color": DARK_PALETTE["grid_color"]},
+                        "ticks": {"color": DARK_PALETTE["tick_color"]},
                         "position": "left",
                     },
                     "y2": {
                         "grid": {"display": False},
-                        "ticks": {"color": "#5a5a5a"},
+                        "ticks": {"color": DARK_PALETTE["tick_color"]},
                         "position": "right",
                     },
                 }
@@ -111,7 +131,7 @@ def build(case_id: str) -> list[EmbeddedChart]:
                     "label": "% At Risk",
                     "data": pct_data,
                     "yAxisID": "y",
-                    "borderColor": "#6b9fd4",
+                    "borderColor": DARK_PALETTE["trend_primary"],
                     "backgroundColor": "transparent",
                     "tension": 0.3,
                     "fill": False,
@@ -121,7 +141,7 @@ def build(case_id: str) -> list[EmbeddedChart]:
                     "label": "MRR at Risk",
                     "data": mrr_data,
                     "yAxisID": "y2",
-                    "borderColor": "#d4a847",
+                    "borderColor": DARK_PALETTE["trend_secondary"],
                     "backgroundColor": "transparent",
                     "tension": 0.3,
                     "borderDash": [4, 4],
@@ -136,12 +156,16 @@ def build(case_id: str) -> list[EmbeddedChart]:
                 legend=True,
                 extra_options=extra_options,
             )
-            charts.append(EmbeddedChart(
+            trend_chart = EmbeddedChart(
                 chart_id="reten-trend",
                 title="Churn Trend Over Time",
                 config=config_trend,
                 caption=None,
-            ))
+                dark_colors=[DARK_PALETTE["trend_primary"], DARK_PALETTE["trend_secondary"]],
+                light_colors=[LIGHT_PALETTE["trend_primary"], LIGHT_PALETTE["trend_secondary"]],
+            )
+            validate_palette_parity(trend_chart)
+            charts.append(trend_chart)
     except Exception:
         pass
 

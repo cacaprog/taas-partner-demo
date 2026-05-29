@@ -1,0 +1,7 @@
+{
+  "auc_roc": 0.5092,
+  "ks_statistic": 0.0838,
+  "brier_score": 0.1464,
+  "precision_top20": 0.1806,
+  "lift_decile1": 1.0656
+}

@@ -1,6 +1,6 @@
 {% from 'modules/_macros.html.j2' import kpi_card %}
 
-<section id="reten-001" class="page-section" aria-labelledby="reten-title">
+<section id="reten-001" aria-labelledby="reten-title">
   <h1 class="section-title" id="reten-title">{{ task.label }}</h1>
 
   {% if task.status_note %}
@@ -28,14 +28,17 @@
       </div>
     </div>
     <div class="chart-wrap" style="height:280px">
-      <canvas id="{{ trend_chart.chart_id }}" role="img" aria-label="{{ trend_chart.title }}"></canvas>
+      <canvas id="{{ trend_chart.chart_id }}" role="img" aria-label="{{ trend_chart.title }}"
+        data-dark-colors="{{ trend_chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ trend_chart.light_colors | default([]) | tojson }}"></canvas>
       {% if trend_chart.caption %}<p class="chart-caption">{{ trend_chart.caption }}</p>{% endif %}
     </div>
   </div>
   <script>
   (function(){
     var cfg = {{ trend_chart.config | tojson }};
-    new Chart(document.getElementById('{{ trend_chart.chart_id }}'), cfg);
+    var ctx = document.getElementById('{{ trend_chart.chart_id }}');
+    window.dashCharts["{{ trend_chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
   })();
   window.retenToggle = function(mode) {
     var pctBtn = document.getElementById('toggle-pct');
@@ -75,14 +78,17 @@
       <button class="chip" data-tier="low">Low</button>
     </div>
     <div class="chart-wrap" style="height:280px">
-      <canvas id="{{ risk_chart.chart_id }}" role="img" aria-label="{{ risk_chart.title }}"></canvas>
+      <canvas id="{{ risk_chart.chart_id }}" role="img" aria-label="{{ risk_chart.title }}"
+        data-dark-colors="{{ risk_chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ risk_chart.light_colors | default([]) | tojson }}"></canvas>
       {% if risk_chart.caption %}<p class="chart-caption">{{ risk_chart.caption }}</p>{% endif %}
     </div>
   </div>
   <script>
   (function(){
     var cfg = {{ risk_chart.config | tojson }};
-    new Chart(document.getElementById('{{ risk_chart.chart_id }}'), cfg);
+    var ctx = document.getElementById('{{ risk_chart.chart_id }}');
+    window.dashCharts["{{ risk_chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
   })();
   document.querySelectorAll('#risk-dist-filters .chip').forEach(function(chip) {
     chip.addEventListener('click', function() {
@@ -109,14 +115,17 @@
       <h2 class="card-title">{{ hist_chart.title }}</h2>
     </div>
     <div class="chart-wrap" style="height:280px">
-      <canvas id="{{ hist_chart.chart_id }}" role="img" aria-label="{{ hist_chart.title }}"></canvas>
+      <canvas id="{{ hist_chart.chart_id }}" role="img" aria-label="{{ hist_chart.title }}"
+        data-dark-colors="{{ hist_chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ hist_chart.light_colors | default([]) | tojson }}"></canvas>
       {% if hist_chart.caption %}<p class="chart-caption">{{ hist_chart.caption }}</p>{% endif %}
     </div>
   </div>
   <script>
   (function(){
     var cfg = {{ hist_chart.config | tojson }};
-    new Chart(document.getElementById('{{ hist_chart.chart_id }}'), cfg);
+    var ctx = document.getElementById('{{ hist_chart.chart_id }}');
+    window.dashCharts["{{ hist_chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
   })();
   </script>
   {% endif %}

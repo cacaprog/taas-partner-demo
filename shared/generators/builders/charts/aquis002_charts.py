@@ -5,11 +5,11 @@ from ...models import EmbeddedChart
 from ..chart_builder_base import (
     build_chartjs_bar_config,
     build_chartjs_line_config,
-    SERIES_COLORS,
+    validate_palette_parity,
 )
 from ...readers.parquet_reader import read_cohort_by_channel
+from ...theme_palette import DARK_PALETTE, LIGHT_PALETTE
 
-_LTV_COLORS = ["#6b9fd4", "#7db87d", "#d4a847", "#e09252"]
 _LTV_PERIODS = [("ltv_d30", "D30"), ("ltv_d90", "D90"), ("ltv_d180", "D180"), ("ltv_d365", "D365")]
 
 
@@ -21,15 +21,12 @@ def build(case_id: str) -> list[EmbeddedChart]:
     channels: list[str] = []
     ltv_by_period: dict[str, list[float]] = {p: [] for _, p in _LTV_PERIODS}
 
-    # Try channel_ranking.csv first, fall back to cohort parquet
     if csv_path.exists():
         try:
             df = pd.read_csv(csv_path)
             channel_col = next(
                 (c for c in df.columns if "channel" in c.lower() or "canal" in c.lower()), None
             )
-            # channel_ranking.csv typically doesn't have d30/d90/d180/d365 columns
-            # check for them; if absent we'll use cohort parquet
             has_ltv_cols = any(
                 c for c in df.columns
                 if "ltv" in c.lower() and any(d in c for d in ["30", "90", "180", "365"])
@@ -70,12 +67,14 @@ def build(case_id: str) -> list[EmbeddedChart]:
 
     if channels:
         try:
+            dark_ch = DARK_PALETTE["channel_series"]
+            light_ch = LIGHT_PALETTE["channel_series"]
             datasets = []
             for i, (_, period) in enumerate(_LTV_PERIODS):
                 datasets.append({
                     "label": period,
                     "data": ltv_by_period[period],
-                    "backgroundColor": _LTV_COLORS[i],
+                    "backgroundColor": dark_ch[i],
                     "borderWidth": 0,
                 })
             config = build_chartjs_bar_config(
@@ -83,12 +82,16 @@ def build(case_id: str) -> list[EmbeddedChart]:
                 datasets=datasets,
                 legend=True,
             )
-            charts.append(EmbeddedChart(
+            ltv_chart = EmbeddedChart(
                 chart_id="aquis002-ltv-bar",
                 title="LTV by Acquisition Channel (D30 / D90 / D180 / D365)",
                 config=config,
                 caption=None,
-            ))
+                dark_colors=[dark_ch[i] for i in range(len(datasets))],
+                light_colors=[light_ch[i] for i in range(len(datasets))],
+            )
+            validate_palette_parity(ltv_chart)
+            charts.append(ltv_chart)
         except Exception:
             pass
 
@@ -98,15 +101,16 @@ def build(case_id: str) -> list[EmbeddedChart]:
         if cohorts:
             cohorts = cohorts[:6]
             x_labels = [f"M{i}" for i in range(1, 13)]
+            dark_ch = DARK_PALETTE["channel_series"]
+            light_ch = LIGHT_PALETTE["channel_series"]
             datasets = []
             for i, cohort in enumerate(cohorts):
                 curve = cohort["retention_curve"][:12]
-                # pad to 12 if shorter
                 curve = curve + [None] * (12 - len(curve))  # type: ignore[list-item]
                 datasets.append({
                     "label": cohort["channel"],
                     "data": curve,
-                    "borderColor": SERIES_COLORS[i % len(SERIES_COLORS)],
+                    "borderColor": dark_ch[i % len(dark_ch)],
                     "backgroundColor": "transparent",
                     "tension": 0.3,
                     "fill": False,
@@ -117,12 +121,16 @@ def build(case_id: str) -> list[EmbeddedChart]:
                 datasets=datasets,
                 legend=True,
             )
-            charts.append(EmbeddedChart(
+            ret_chart = EmbeddedChart(
                 chart_id="aquis002-retention",
                 title="Retention Curve by Channel (M1–M12)",
                 config=config_ret,
                 caption=None,
-            ))
+                dark_colors=[dark_ch[i % len(dark_ch)] for i in range(len(datasets))],
+                light_colors=[light_ch[i % len(light_ch)] for i in range(len(datasets))],
+            )
+            validate_palette_parity(ret_chart)
+            charts.append(ret_chart)
     except Exception:
         pass
 

@@ -1,0 +1,36 @@
+{
+  "case_id": "dp-pet-001",
+  "task_id": "RETEN-001",
+  "gate": 4,
+  "timestamp": "2026-05-29T14:40:51.988774",
+  "status": "PASSED",
+  "checks": [
+    {
+      "name": "score_file_schema",
+      "passed": true,
+      "missing_columns": []
+    },
+    {
+      "name": "customer_coverage",
+      "value": 1.0,
+      "threshold": 0.95,
+      "passed": true,
+      "n_active": 4762,
+      "n_covered": 4762
+    },
+    {
+      "name": "report_sections",
+      "passed": true,
+      "missing_sections": []
+    },
+    {
+      "name": "dashboard_smoke",
+      "passed": true,
+      "file_size_bytes": 4918857
+    }
+  ],
+  "warnings": [],
+  "blocking_issues": [],
+  "reviewer": "Cairo Cananéa",
+  "decision": "APPROVED_FOR_DELIVERY"
+}

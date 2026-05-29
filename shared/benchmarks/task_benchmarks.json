@@ -1,36 +1,50 @@
 {
-  "version": "1.0.0",
-  "description": "Internal benchmarks per task type — populated from real case executions",
-  "tasks": {
-    "DIAG-001": {
-      "runs": [],
-      "avg_gate1_seconds": null,
-      "avg_report_seconds": null,
-      "avg_total_seconds": null
-    },
-    "RETEN-001": {
-      "runs": [],
-      "avg_feature_engineering_seconds": null,
-      "avg_training_seconds": null,
-      "avg_scoring_seconds": null,
-      "avg_auc_roc": null,
-      "avg_total_seconds": null
-    },
-    "AQUIS-001": {
-      "runs": [],
-      "avg_training_seconds": null,
-      "avg_auc_roc": null,
-      "avg_total_seconds": null
-    },
-    "AQUIS-002": {
-      "runs": [],
-      "avg_cohort_seconds": null,
-      "avg_total_seconds": null
-    },
-    "EXPAN-001": {
-      "runs": [],
-      "avg_segmentation_seconds": null,
-      "avg_total_seconds": null
+  "DIAG-001": [
+    {
+      "seed": 42,
+      "rows": 39255,
+      "elapsed_sec": 7.0,
+      "date": "2026-05-29"
     }
-  }
+  ],
+  "RETEN-001": [
+    {
+      "seed": 42,
+      "vertical": "ecommerce-pet",
+      "n_customers": 4537,
+      "auc": 0.963,
+      "elapsed_sec": 12.0,
+      "date": "2026-05-29"
+    }
+  ],
+  "AQUIS-001": [
+    {
+      "seed": 42,
+      "vertical": "b2b-saas",
+      "n_leads": 1800,
+      "auc": 0.509,
+      "gate3_status": "BLOCKED",
+      "elapsed_sec": 8.0,
+      "date": "2026-05-29"
+    }
+  ],
+  "AQUIS-002": [
+    {
+      "seed": 42,
+      "vertical": "ecommerce-pet",
+      "n_channels": 8,
+      "elapsed_sec": 4.0,
+      "date": "2026-05-29"
+    }
+  ],
+  "EXPAN-001": [
+    {
+      "seed": 42,
+      "vertical": "ecommerce-moda",
+      "n_customers": 4534,
+      "n_segments": 6,
+      "elapsed_sec": 5.0,
+      "date": "2026-05-29"
+    }
+  ]
 }

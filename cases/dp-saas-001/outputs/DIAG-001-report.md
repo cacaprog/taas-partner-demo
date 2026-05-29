@@ -1,6 +1,6 @@
 # Data Readiness Report — dp-saas-001
 
-**Gerado em:** 2026-05-28
+**Gerado em:** 2026-05-29
 **Preparado por:** Cairo Cananéa
 **Vertical:** b2b-saas
 

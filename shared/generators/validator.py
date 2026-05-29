@@ -16,6 +16,7 @@ class DashboardValidator:
         violations += self._check_score_file_data_uri(html)
         violations += self._check_freshness_indicator(html)
         violations += self._check_file_size(html)
+        violations += self._check_theme_toggle(html)
         return violations
 
     def _check_required_sections(self, html: str, contracted_tasks: list[str]) -> list[str]:
@@ -88,3 +89,70 @@ class DashboardValidator:
         if size > self.MAX_SIZE_BYTES:
             return [f"Dashboard HTML exceeds 5MB: {size / 1024 / 1024:.1f}MB"]
         return []
+
+    def _check_theme_toggle(self, html: str) -> list[str]:
+        violations = []
+
+        # 1. Light token set present
+        if ':root[data-theme="light"]' not in html:
+            violations.append('Missing :root[data-theme="light"] CSS block')
+
+        # 2. All 16 color vars overridden in light block
+        if ':root[data-theme="light"]' in html:
+            required_vars = [
+                "--bg", "--surface", "--surface2",
+                "--border", "--border-em",
+                "--ink", "--muted", "--subtle",
+                "--success", "--warning", "--danger", "--info",
+                "--risk-critical", "--risk-high", "--risk-medium", "--risk-low",
+            ]
+            # Extract the light block content
+            light_start = html.index(':root[data-theme="light"]')
+            brace_open = html.index("{", light_start)
+            brace_close = html.index("}", brace_open)
+            light_block = html[brace_open:brace_close]
+            for var in required_vars:
+                if var not in light_block:
+                    violations.append(f"Light token block missing override for {var}")
+
+        # 3. Toggle button present
+        if '<button id="theme-toggle"' not in html:
+            violations.append('Missing <button id="theme-toggle"')
+
+        # 4+5. Every canvas has both data-dark-colors and data-light-colors; parity check
+        import json as _json
+        canvas_pattern = re.compile(r'<canvas\s[^>]*>', re.DOTALL)
+        for canvas_match in canvas_pattern.finditer(html):
+            canvas_tag = canvas_match.group(0)
+            has_dark = 'data-dark-colors=' in canvas_tag
+            has_light = 'data-light-colors=' in canvas_tag
+            canvas_id_m = re.search(r'id="([^"]+)"', canvas_tag)
+            canvas_id = canvas_id_m.group(1) if canvas_id_m else "(unknown)"
+            if not has_dark:
+                violations.append(f"Canvas #{canvas_id} missing data-dark-colors attribute")
+            if not has_light:
+                violations.append(f"Canvas #{canvas_id} missing data-light-colors attribute")
+            if has_dark and has_light:
+                dark_m = re.search(r'data-dark-colors="([^"]*)"', canvas_tag)
+                light_m = re.search(r'data-light-colors="([^"]*)"', canvas_tag)
+                if dark_m and light_m:
+                    try:
+                        dark_len = len(_json.loads(dark_m.group(1)))
+                        light_len = len(_json.loads(light_m.group(1)))
+                        if dark_len != light_len:
+                            violations.append(
+                                f"Canvas #{canvas_id} palette parity violation: "
+                                f"dark={dark_len} light={light_len}"
+                            )
+                    except (ValueError, TypeError):
+                        pass
+
+        # 6. Chart registry init present
+        if "window.dashCharts = {}" not in html:
+            violations.append("Missing window.dashCharts = {} initialization")
+
+        # 7. CASE_ID defined before theme init
+        if "const CASE_ID =" not in html:
+            violations.append("Missing const CASE_ID = definition")
+
+        return violations
