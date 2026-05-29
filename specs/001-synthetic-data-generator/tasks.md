@@ -129,7 +129,7 @@ with `customer_id_fill_rate < 0.60` as a blocking issue.
 > **NOTE: Write these tests FIRST, ensure they FAIL before T029–T031**
 
 - [X] T028 [P] [US3] Stress mode rate test in `tests/synthetic/test_statistical_properties.py` — generate pet case with stress config (seed=777); assert `customer_id` NULL rate ≥ 0.45; assert `channel_source` NULL rate ≥ 0.50
-- [ ] T029 [P] [US3] Gate 1 blocking test in `tests/synthetic/test_statistical_properties.py` — after stress-mode generation, parse Gate 1 report output; assert `status == "BLOCKED"` and at least one `blocking_issue` entry referencing `customer_id_fill_rate`
+- [x] T029 [P] [US3] Gate 1 blocking test in `tests/synthetic/test_statistical_properties.py` — after stress-mode generation, parse Gate 1 report output; assert `status == "BLOCKED"` and at least one `blocking_issue` entry referencing `customer_id_fill_rate`
 
 ### Implementation for User Story 3
 
@@ -146,10 +146,10 @@ with `customer_id_fill_rate < 0.60` as a blocking issue.
 **Purpose**: Statistical verification, CLI hardening, and end-to-end quickstart validation.
 
 - [X] T032 [P] Fill `synthetic/notebooks/verify_synthetic_realism.ipynb` — add all vertical-specific checks: pet Pareto (top-20% revenue = 65–75% GMV), moda seasonality (November 1.4× average), SaaS usage-churn correlation (r > 0.55), churn rate within ±2% of target, reorder cycle mean within ±3 days of config values
-- [ ] T033 [P] Add proxy AUC check to `verify_synthetic_realism.ipynb` — train `LogisticRegression` on RFM features of pet case in holdout; assert AUC between 0.65 and 0.85 (generation-time proxy check, not the full lightgbm model)
+- [x] T033 [P] Add proxy AUC check to `verify_synthetic_realism.ipynb` — train `LogisticRegression` on RFM features of pet case in holdout; assert AUC between 0.65 and 0.85 (generation-time proxy check, not the full lightgbm model)
 - [X] T034 [P] Add Pareto assertion test to `tests/synthetic/test_statistical_properties.py` — assert top-20% customers by GMV account for 65–75% of total GMV in pet and moda cases
-- [ ] T035 [P] Add CLI argument validation to all generators — invalid `--mode`, non-integer `--seed`, non-existent `--config`, `--n-customers < 200` MUST print descriptive error to stderr and exit with code 1
-- [ ] T036 Run `quickstart.md` end-to-end validation — execute every command block in `specs/001-synthetic-data-generator/quickstart.md`; verify actual row counts match ±10% of documented targets; update quickstart if actual elapsed time differs from documented estimate
+- [x] T035 [P] Add CLI argument validation to all generators — invalid `--mode`, non-integer `--seed`, non-existent `--config`, `--n-customers < 200` MUST print descriptive error to stderr and exit with code 1
+- [x] T036 Run `quickstart.md` end-to-end validation — execute every command block in `specs/001-synthetic-data-generator/quickstart.md`; verify actual row counts match ±10% of documented targets; update quickstart if actual elapsed time differs from documented estimate
 
 ---
 

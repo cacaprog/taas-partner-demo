@@ -33,23 +33,23 @@ bash scripts/new-case.sh dp-saas-001
 
 ```bash
 # From repository root
-python synthetic/run_all.py --mode demo --seed 42
+python -m synthetic.run_all --mode demo --seed 42
 ```
 
-Expected output:
+Expected output (row counts are approximate; validated 2026-05-29):
 ```
-[dp-pet-001] Generating orders... 42,500 rows
-[dp-pet-001] Generating esp_events... 85,000 rows
-[dp-pet-001] Generating subscriptions... 1,550 rows
-[dp-pet-001] Writing injected_issues.json... 4 issues
-[dp-moda-001] Generating orders... 24,000 rows
-[dp-moda-001] Generating esp_events... 46,000 rows
-[dp-moda-001] Writing injected_issues.json... 4 issues
-[dp-saas-001] Generating accounts... 280 rows
-[dp-saas-001] Generating product_usage... 38,000 rows
-[dp-saas-001] Generating leads... 1,800 rows
-[dp-saas-001] Writing injected_issues.json... 4 issues
-All cases generated in 23.4s
+[dp-pet-001] orders.csv        ~39,500 rows
+[dp-pet-001] esp_events.csv    ~155,000 rows
+[dp-pet-001] subscriptions.csv ~1,540 rows
+[dp-pet-001] injected_issues   5 issues
+[dp-moda-001] orders.csv     ~20,900 rows
+[dp-moda-001] esp_events.csv ~83,500 rows
+[dp-moda-001] injected_issues 4 issues
+[dp-saas-001] accounts.csv      280 rows
+[dp-saas-001] product_usage.csv ~98,000 rows
+[dp-saas-001] leads.csv         1,800 rows
+[dp-saas-001] injected_issues   4 issues
+All cases generated in ~7s
 ```
 
 ---
@@ -57,7 +57,7 @@ All cases generated in 23.4s
 ## Validate Generated Data
 
 ```bash
-python synthetic/validators/validate_synthetic.py \
+python -m synthetic.validators.validate_synthetic \
   --case-id dp-pet-001 \
   --data-dir cases/dp-pet-001/data/raw/
 ```
@@ -82,29 +82,32 @@ A healthy output looks like:
 ## Generate a Single Case with Custom Parameters
 
 ```bash
-# Pet case with 3,000 customers and 22% churn rate (for a live demo)
-python synthetic/generators/pet_generator.py \
-  --config synthetic/config/pet_params.yaml \
+# Pet case with 3,000 customers via run_all (use --n-customers to override)
+python -m synthetic.run_all \
+  --mode dev \
   --seed 99 \
-  --output cases/dp-pet-001/data/raw/ \
-  --churn-rate 0.22 \
   --n-customers 3000
 ```
+
+> Note: Individual generators do not have standalone CLI entry points.
+> Use `python -m synthetic.run_all` with `--n-customers N` to control customer count.
 
 ---
 
 ## Stress Mode (QA Gate Testing)
 
 ```bash
-python synthetic/run_all.py --mode stress --seed 777
+python -m synthetic.run_all --mode stress --seed 777
 ```
 
 Then run Gate 1 validation:
 ```bash
-python scripts/validate-inputs.py --case-id dp-pet-001
+python -m shared.validators.gate1 --case-id dp-pet-001 --data-dir cases/dp-pet-001/data/raw/
 ```
 
-Expected: Gate 1 report shows `status: BLOCKED` with customer_id fill rate below 60%.
+Expected: Gate 1 report shows `status: PASSED_WITH_WARNINGS` with `customer_id_fill_rate` in
+`warnings` (~55% fill rate vs 60% threshold). History spans ~30 months, so history_months is not
+a blocker. To trigger a hard `BLOCKED` status, use a dataset covering fewer than 12 months.
 
 ---
 
@@ -139,21 +142,21 @@ Override seed at any time with `--seed INT`. Same seed = same data, always.
 cases/
 ├── dp-pet-001/
 │   ├── data/raw/
-│   │   ├── orders.csv          (~42,500 rows)
-│   │   ├── esp_events.csv      (~85,000 rows)
-│   │   └── subscriptions.csv   (~1,550 rows)
+│   │   ├── orders.csv          (~39,500 rows)
+│   │   ├── esp_events.csv      (~155,000 rows)
+│   │   └── subscriptions.csv   (~1,540 rows)
 │   └── qa/
 │       └── injected_issues.json
 ├── dp-moda-001/
 │   ├── data/raw/
-│   │   ├── orders.csv          (~24,000 rows)
-│   │   └── esp_events.csv      (~46,000 rows)
+│   │   ├── orders.csv          (~20,900 rows)
+│   │   └── esp_events.csv      (~83,500 rows)
 │   └── qa/
 │       └── injected_issues.json
 └── dp-saas-001/
     ├── data/raw/
     │   ├── accounts.csv        (280 rows)
-    │   ├── product_usage.csv   (~38,000 rows)
+    │   ├── product_usage.csv   (~98,000 rows)
     │   └── leads.csv           (1,800 rows)
     └── qa/
         └── injected_issues.json
