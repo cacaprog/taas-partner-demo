@@ -50,37 +50,52 @@ class DashboardGenerator:
         from .builders.case_builder import CaseSummaryBuilder
         from .builders.task_builder import TaskSectionBuilder
         from .builders.timeline_builder import TimelineEventBuilder
+        from .builders.overview_builder import build_overview
+        from .builders.freshness_builder import build_freshness
+        from .readers.meta_reader import read_dashboard_meta
+        from .models import DataFreshnessMetadata
+        from .errors import InputValidationError
 
         case_summary = CaseSummaryBuilder(self.case_id).build()
         contracted_tasks = get_contracted_tasks(self.case_id)
         task_sections = TaskSectionBuilder(self.case_id, contracted_tasks).build()
         timeline = TimelineEventBuilder(self.case_id).build()
 
-        return DashboardContext(
+        # Read dashboard meta or create a sensible default
+        today = date.today()
+        try:
+            dashboard_meta = read_dashboard_meta(self.case_id)
+        except (InputValidationError, FileNotFoundError, Exception):
+            dashboard_meta = DataFreshnessMetadata(
+                last_run=today.isoformat(),
+                next_scheduled_run="",
+                model_versions={},
+                data_sources=[],
+                score_coverage=1.0,
+                records_scored=0,
+                warnings=[],
+            )
+
+        freshness = build_freshness(dashboard_meta, today=today)
+        overview = build_overview(task_sections)
+
+        ctx = DashboardContext(
             case=case_summary,
+            freshness=dashboard_meta,
             tasks=task_sections,
             timeline=timeline,
-            generated_at=date.today().isoformat(),
+            generated_at=today.isoformat(),
         )
+        # Extra keys consumed directly by Jinja2 templates
+        ctx["freshness_status"] = freshness["status"]               # type: ignore[typeddict-unknown-key]
+        ctx["freshness_status_label"] = freshness["status_label"]   # type: ignore[typeddict-unknown-key]
+        ctx["overview"] = overview                                   # type: ignore[typeddict-unknown-key]
+        return ctx
 
     def render(self, ctx: DashboardContext) -> str:
         """Render the Jinja2 template with the provided context."""
-        from pathlib import Path as _Path
-        css_path = _Path(__file__).parent.parent / "templates" / "client-dashboard" / "styles" / "main.css"
-        css_content = css_path.read_text(encoding="utf-8")
-
-        # Embed Plotly JS once if any task section has charts
-        has_charts = any(len(t.get("charts", [])) > 0 for t in ctx["tasks"])
-        plotly_js = ""
-        if has_charts:
-            try:
-                import plotly.offline as _po
-                plotly_js = _po.get_plotlyjs()
-            except Exception:
-                plotly_js = ""
-
         tmpl = get_template("dashboard.html.j2")
-        return tmpl.render(**ctx, css_content=css_content, plotly_js=plotly_js)
+        return tmpl.render(**ctx)
 
     def write(self, html: str) -> Path:
         """Validate and write the rendered HTML to the output directory."""

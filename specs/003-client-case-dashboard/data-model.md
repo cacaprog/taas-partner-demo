@@ -13,6 +13,7 @@ The top-level context object passed to the Jinja2 template.
 ```python
 class DashboardContext(TypedDict):
     case: CaseSummary
+    freshness: DataFreshnessMetadata
     tasks: list[TaskSection]
     timeline: list[TimelineEvent]
     generated_at: str       # ISO 8601 date string
@@ -49,6 +50,12 @@ class TaskSection(TypedDict):
     insights: list[InsightMetric]
     deliverables: list[Deliverable]
     charts: list[EmbeddedChart]
+    # Module-specific rich data (present only for relevant task_id)
+    score_records: list[ScoreRecord] | None          # RETEN-001, AQUIS-001
+    churn_trend: list[TrendPoint] | None             # RETEN-001
+    winback_segments: list[WinBackSegment] | None    # RETEN-001
+    cohort_channels: list[CohortChannel] | None      # AQUIS-002
+    rfm_segments: list[RFMSegment] | None            # EXPAN-001
 ```
 
 ---
@@ -126,28 +133,174 @@ class ModelCardSummary(TypedDict):
 
 ## Entity: EmbeddedChart
 
-A Plotly chart rendered in Python and embedded as an HTML div.
+A Chart.js chart definition. The Python generator produces the `config` JSON object; the Jinja2 template renders it as `new Chart(document.getElementById(chart_id), config)`.
 
 ```python
 class EmbeddedChart(TypedDict):
-    chart_id: str           # unique id for the div
+    chart_id: str           # unique id matching a <canvas> element
     title: str
-    html_div: str           # result of plotly.io.to_html(full_html=False, ...)
+    config: dict            # Chart.js config object (type, data, options)
     caption: str | None
 ```
 
 **Charts per task:**
 
-| Task | Chart |
-|------|-------|
-| RETEN-001 | Risk segment distribution (donut) |
-| RETEN-001 | Score distribution histogram |
-| AQUIS-002 | LTV by channel at D30/D90/D180/D365 (grouped bar) |
-| AQUIS-002 | Payback by channel (horizontal bar) |
-| EXPAN-001 | Customers and revenue by RFM segment (stacked bar) |
-| EXPAN-001 | Projected LTV 12m vs. 24m by segment (grouped bar) |
-| AQUIS-001 | Lead count by priority tier (donut) |
-| DIAG-001 | Data quality score by source (horizontal bar) |
+| Task | Chart | Type |
+|------|-------|------|
+| RETEN-001 | 12-week churn rate + MRR at risk trend | line (dual axis) |
+| RETEN-001 | Risk distribution (Critical/High/Medium/Low) | horizontal bar |
+| RETEN-001 | Score distribution histogram | bar |
+| RETEN-001 (SaaS) | MRR by risk tier | doughnut |
+| AQUIS-002 | LTV by channel at D30/D90/D180/D365 | grouped bar |
+| AQUIS-002 | Retention curve by channel (M1–M12) | line (multi-series) |
+| EXPAN-001 | Customers and revenue by RFM segment | stacked bar |
+| EXPAN-001 | Pareto: cumulative revenue vs. customer base | line |
+| EXPAN-001 | Projected LTV 12m vs. 24m by segment | grouped bar |
+| AQUIS-001 | Lead count by priority tier | doughnut |
+| AQUIS-001 | Hot + Warm pipeline evolution (12 weeks) | stacked area |
+| DIAG-001 | Data quality score by source | horizontal bar |
+
+---
+
+## Entity: DataFreshnessMetadata
+
+Per-run freshness data shown in the global header freshness indicator.
+
+```python
+class DataFreshnessMetadata(TypedDict):
+    last_run: str                    # ISO 8601 datetime
+    next_scheduled_run: str          # ISO 8601 datetime
+    model_versions: dict[str, str]   # {"RETEN-001": "v1.2.0", ...}
+    data_sources: list[DataSource]
+    score_coverage: float            # 0.0–1.0
+    records_scored: int
+    warnings: list[str]
+```
+
+```python
+class DataSource(TypedDict):
+    name: str           # e.g., "orders", "esp_events"
+    source: str         # e.g., "VTEX export", "Klaviyo API"
+    date: str           # ISO date of last extract
+    rows: int | None
+```
+
+**Freshness status derivation** (from spec §4.1 and §5.5):
+
+| Status | Condition | Indicator color |
+|--------|-----------|-----------------|
+| `updated` | last_run < 7 days (weekly) or < 35 days (monthly) | `--success` |
+| `attention` | 7–14 days (weekly) or 35–45 days (monthly) | `--warning` |
+| `stale` | > 14 days (weekly) or > 45 days (monthly) | `--danger` |
+| `processing` | run in progress | `--info` (pulsing) |
+
+---
+
+## Entity: TrendPoint
+
+A single data point in a 12-week (weekly) or 12-month (monthly) trend series.
+
+```python
+class TrendPoint(TypedDict):
+    period_label: str       # e.g., "S-11", "Esta sem.", "dez/25"
+    period_start: str       # ISO date
+    value: float            # primary axis value
+    secondary_value: float | None  # e.g., MRR at risk on secondary axis
+```
+
+---
+
+## Entity: WinBackSegment
+
+A segment in the win-back pipeline (RETEN-001).
+
+```python
+class WinBackSegment(TypedDict):
+    segment_name: str           # e.g., "Reativação prioritária"
+    criterion: str              # plain language criterion
+    customer_count: int
+    ltv_avg: float | None
+    estimated_recoverable_revenue: float | None
+    top_cancellation_reason: str | None
+    pct_with_active_email: float | None
+    action: str | None
+    download_payload: str | None  # base64 CSV for this segment
+```
+
+**Standard segments** (per spec §4.3.4):
+
+| Segment | Criterion |
+|---------|-----------|
+| Reativação prioritária | LTV alto + inativo 90–180d |
+| Ex-assinantes recentes | Cancelou < 60d |
+| Inativos médios | 180–365d |
+| Última chance | > 365d |
+| Suprimir | LTV < threshold (no action) |
+
+---
+
+## Entity: ScoreRecord
+
+A single row in the interactive score table (RETEN-001 or AQUIS-001).
+
+```python
+class ScoreRecord(TypedDict):
+    customer_id: str            # anonymized
+    score: float                # 0.0–1.0
+    tier: Literal["critical", "high", "medium", "low"]
+    churn_type: str | None      # "produto" / "operacional" / "unclear" (Ecomm only)
+    avg_ticket: float | None
+    days_at_risk: int
+    top_signal: str             # plain language top feature
+    recommended_action: str
+    # SaaS-only fields
+    account_name: str | None
+    mrr: float | None
+    days_to_renewal: int | None
+    cs_owner: str | None
+```
+
+---
+
+## Entity: CohortChannel
+
+One row in the AQUIS-002 LTV-by-channel table.
+
+```python
+class CohortChannel(TypedDict):
+    channel: str
+    ltv_d30: float
+    ltv_d90: float
+    ltv_d180: float
+    ltv_d365: float
+    cac: float | None
+    payback_days: int | None
+    quality_stars: int          # 1–3
+    retention_curve: list[float]  # monthly retention % M1–M12
+    budget_current: float | None
+    budget_suggested: float | None
+    budget_delta_pct: float | None
+    expected_ltv_impact: float | None
+```
+
+---
+
+## Entity: RFMSegment
+
+One segment card in the EXPAN-001 module.
+
+```python
+class RFMSegment(TypedDict):
+    name: str               # e.g., "Champion", "At Risk", "Lost"
+    pct_of_base: float
+    customer_count: int
+    ltv_12m: float
+    ltv_24m: float
+    recommended_action: str
+    dominant_acquisition_channel: str | None
+    top_first_purchase_category: str | None
+    avg_ticket: float | None
+```
 
 ---
 
@@ -189,6 +342,11 @@ A task section with `status == "pending"` renders with muted styling and no down
 | `cases/{id}/qa/gate3_report.json` | `ModelCardSummary.auc_roc`, `ModelCardSummary.performance_tier` |
 | `cases/{id}/qa/gate4_report.json` | `TaskSection[*].status` for output completeness |
 | `cases/{id}/qa/metrics.json` | `InsightMetric` values for RETEN/AQUIS tasks |
-| `cases/{id}/outputs/churn_scores.csv` | `InsightMetric` (segment counts), `EmbeddedChart` data, `Deliverable.download_payload` |
-| `cases/{id}/outputs/channel_ranking.csv` | `InsightMetric` (top channel), `EmbeddedChart` data (AQUIS-002) |
 | `cases/{id}/qa/model_card.md` | `ModelCardSummary.key_features`, `ModelCardSummary.algorithm` |
+| `cases/{id}/outputs/churn_scores.csv` | `ScoreRecord[]`, `InsightMetric` (segment counts), `Deliverable.download_payload` |
+| `cases/{id}/outputs/churn_history.parquet` | `TrendPoint[]` (12-week churn + MRR series) |
+| `cases/{id}/outputs/winback_segments.csv` | `WinBackSegment[]` |
+| `cases/{id}/outputs/channel_ranking.csv` | `InsightMetric` (top channel headline) |
+| `cases/{id}/outputs/cohort_by_channel.parquet` | `CohortChannel[]` (LTV table + retention curves) |
+| `cases/{id}/outputs/segments_score_file.csv` | `RFMSegment[]` |
+| `cases/{id}/outputs/dashboard_meta.json` | `DataFreshnessMetadata` |

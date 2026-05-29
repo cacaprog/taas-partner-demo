@@ -1,24 +1,30 @@
 {% if timeline %}
-<section class="timeline-section" id="timeline">
-  <h2>Cronograma do Projeto</h2>
-  <div class="timeline">
+<section aria-labelledby="timeline-title">
+  <h1 class="section-title" id="timeline-title">Cronograma do Projeto</h1>
+  <p class="section-subtitle">Marcos e entregas do projeto</p>
+  <div class="timeline" style="margin-top: var(--s6)">
     {% for event in timeline %}
     <div class="timeline-event">
-      <div class="timeline-dot {{ event.status }}">
-        {% if event.status == "completed" %}✓
-        {% elif event.status == "overdue" %}!
-        {% elif event.status == "in_progress" %}›
-        {% else %}·{% endif %}
-      </div>
-      <div class="timeline-label">{{ event.phase }}</div>
-      <div class="timeline-date">
-        {% if event.actual_date %}{{ event.actual_date }}{% else %}{{ event.planned_date }}{% endif %}
+      <div class="timeline-dot {{ event.status }}"></div>
+      <div class="timeline-event-phase">{{ event.phase }}</div>
+      <div class="timeline-event-date">
+        {% if event.actual_date %}Concluído em {{ event.actual_date }}
+        {% elif event.status == "in_progress" %}Em andamento · Previsto {{ event.planned_date }}
+        {% else %}Previsto {{ event.planned_date }}
+        {% endif %}
       </div>
       {% if event.note %}
-      <div class="timeline-note">{{ event.note }}</div>
+      <div class="timeline-event-note">⚠ {{ event.note }}</div>
       {% endif %}
     </div>
     {% endfor %}
+  </div>
+</section>
+{% else %}
+<section aria-labelledby="timeline-title">
+  <h1 class="section-title" id="timeline-title">Cronograma do Projeto</h1>
+  <div class="card" style="margin-top: var(--s6)">
+    <p style="color: var(--muted)">Cronograma em preparação.</p>
   </div>
 </section>
 {% endif %}

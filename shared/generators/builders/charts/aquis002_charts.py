@@ -2,84 +2,128 @@ from __future__ import annotations
 from pathlib import Path
 import pandas as pd
 from ...models import EmbeddedChart
+from ..chart_builder_base import (
+    build_chartjs_bar_config,
+    build_chartjs_line_config,
+    SERIES_COLORS,
+)
+from ...readers.parquet_reader import read_cohort_by_channel
 
-_PALETTE = ["#0F4C81", "#2E7DC1", "#6BAED6", "#BDD7EE"]
+_LTV_COLORS = ["#6b9fd4", "#7db87d", "#d4a847", "#e09252"]
+_LTV_PERIODS = [("ltv_d30", "D30"), ("ltv_d90", "D90"), ("ltv_d180", "D180"), ("ltv_d365", "D365")]
 
 
 def build(case_id: str) -> list[EmbeddedChart]:
+    charts: list[EmbeddedChart] = []
     csv_path = Path(__file__).parents[4] / "cases" / case_id / "outputs" / "channel_ranking.csv"
-    if not csv_path.exists():
-        return []
 
-    try:
-        import plotly.graph_objects as go
-    except ImportError:
-        return []
+    # ── a) LTV by channel grouped bar ─────────────────────────────────────────
+    channels: list[str] = []
+    ltv_by_period: dict[str, list[float]] = {p: [] for _, p in _LTV_PERIODS}
 
-    df = pd.read_csv(csv_path)
-    if df.empty:
-        return []
+    # Try channel_ranking.csv first, fall back to cohort parquet
+    if csv_path.exists():
+        try:
+            df = pd.read_csv(csv_path)
+            channel_col = next(
+                (c for c in df.columns if "channel" in c.lower() or "canal" in c.lower()), None
+            )
+            # channel_ranking.csv typically doesn't have d30/d90/d180/d365 columns
+            # check for them; if absent we'll use cohort parquet
+            has_ltv_cols = any(
+                c for c in df.columns
+                if "ltv" in c.lower() and any(d in c for d in ["30", "90", "180", "365"])
+            )
+            if channel_col and has_ltv_cols:
+                ltv_col_map: dict[str, str] = {}
+                for col_key, period in _LTV_PERIODS:
+                    match = next(
+                        (c for c in df.columns if col_key in c.lower()), None
+                    )
+                    if match:
+                        ltv_col_map[period] = match
+                if ltv_col_map:
+                    df_sorted = df.sort_values(
+                        list(ltv_col_map.values())[-1], ascending=False
+                    ).head(6)
+                    channels = df_sorted[channel_col].tolist()
+                    for _, period in _LTV_PERIODS:
+                        if period in ltv_col_map:
+                            ltv_by_period[period] = df_sorted[ltv_col_map[period]].tolist()
+                        else:
+                            ltv_by_period[period] = [0] * len(channels)
+        except Exception:
+            pass
 
-    channel_col = next((c for c in df.columns if "channel" in c.lower() or "canal" in c.lower()), None)
-    ltv_cols = [c for c in df.columns if "ltv" in c.lower() and any(d in c for d in ["30", "90", "180", "365"])]
+    if not channels:
+        try:
+            cohorts = read_cohort_by_channel(case_id)
+            if cohorts:
+                cohorts_sorted = sorted(cohorts, key=lambda c: c["ltv_d365"], reverse=True)[:6]
+                channels = [c["channel"] for c in cohorts_sorted]
+                ltv_by_period["D30"]  = [c["ltv_d30"]  for c in cohorts_sorted]
+                ltv_by_period["D90"]  = [c["ltv_d90"]  for c in cohorts_sorted]
+                ltv_by_period["D180"] = [c["ltv_d180"] for c in cohorts_sorted]
+                ltv_by_period["D365"] = [c["ltv_d365"] for c in cohorts_sorted]
+        except Exception:
+            pass
 
-    charts = []
-
-    if channel_col and ltv_cols:
-        df_sorted = df.sort_values(ltv_cols[-1], ascending=False).head(6)
-        periods = ["D30", "D90", "D180", "D365"]
-        traces = []
-        for i, (col, period) in enumerate(zip(ltv_cols[:4], periods)):
-            traces.append(go.Bar(
-                name=period,
-                x=df_sorted[channel_col].tolist(),
-                y=df_sorted[col].tolist(),
-                marker_color=_PALETTE[i % len(_PALETTE)],
+    if channels:
+        try:
+            datasets = []
+            for i, (_, period) in enumerate(_LTV_PERIODS):
+                datasets.append({
+                    "label": period,
+                    "data": ltv_by_period[period],
+                    "backgroundColor": _LTV_COLORS[i],
+                    "borderWidth": 0,
+                })
+            config = build_chartjs_bar_config(
+                labels=channels,
+                datasets=datasets,
+                legend=True,
+            )
+            charts.append(EmbeddedChart(
+                chart_id="aquis002-ltv-bar",
+                title="LTV by Acquisition Channel (D30 / D90 / D180 / D365)",
+                config=config,
+                caption=None,
             ))
-        fig = go.Figure(data=traces)
-        fig.update_layout(
-            barmode="group",
-            height=300,
-            margin=dict(l=0, r=0, t=10, b=60),
-            yaxis=dict(title="LTV Médio (R$)"),
-            xaxis=dict(tickangle=-30),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size=12),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02),
-        )
-        charts.append(EmbeddedChart(
-            chart_id="aquis002-ltv-bar",
-            title="LTV por Canal (D30 / D90 / D180 / D365)",
-            html_div=fig.to_html(full_html=False, include_plotlyjs=False, div_id="aquis002-ltv-bar"),
-            caption=None,
-        ))
+        except Exception:
+            pass
 
-    payback_col = next((c for c in df.columns if "payback" in c.lower()), None)
-    if channel_col and payback_col:
-        df_pb = df.dropna(subset=[payback_col]).sort_values(payback_col)
-        fig_pb = go.Figure(go.Bar(
-            x=df_pb[payback_col].tolist(),
-            y=df_pb[channel_col].tolist(),
-            orientation="h",
-            marker_color="#0F4C81",
-            text=[f"{v:.0f} dias" for v in df_pb[payback_col].tolist()],
-            textposition="outside",
-        ))
-        fig_pb.update_layout(
-            height=max(160, len(df_pb) * 40),
-            margin=dict(l=0, r=60, t=10, b=10),
-            xaxis=dict(title="Payback (dias)"),
-            yaxis=dict(automargin=True),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size=12),
-        )
-        charts.append(EmbeddedChart(
-            chart_id="aquis002-payback-bar",
-            title="Payback por Canal de Aquisição",
-            html_div=fig_pb.to_html(full_html=False, include_plotlyjs=False, div_id="aquis002-payback-bar"),
-            caption="Menos dias = canal mais eficiente.",
-        ))
+    # ── b) Retention curve line ────────────────────────────────────────────────
+    try:
+        cohorts = read_cohort_by_channel(case_id)
+        if cohorts:
+            cohorts = cohorts[:6]
+            x_labels = [f"M{i}" for i in range(1, 13)]
+            datasets = []
+            for i, cohort in enumerate(cohorts):
+                curve = cohort["retention_curve"][:12]
+                # pad to 12 if shorter
+                curve = curve + [None] * (12 - len(curve))  # type: ignore[list-item]
+                datasets.append({
+                    "label": cohort["channel"],
+                    "data": curve,
+                    "borderColor": SERIES_COLORS[i % len(SERIES_COLORS)],
+                    "backgroundColor": "transparent",
+                    "tension": 0.3,
+                    "fill": False,
+                    "pointRadius": 2,
+                })
+            config_ret = build_chartjs_line_config(
+                labels=x_labels,
+                datasets=datasets,
+                legend=True,
+            )
+            charts.append(EmbeddedChart(
+                chart_id="aquis002-retention",
+                title="Retention Curve by Channel (M1–M12)",
+                config=config_ret,
+                caption=None,
+            ))
+    except Exception:
+        pass
 
     return charts

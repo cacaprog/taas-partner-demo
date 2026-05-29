@@ -27,7 +27,7 @@ class ModelCardSummary(TypedDict):
 class EmbeddedChart(TypedDict):
     chart_id: str
     title: str
-    html_div: str
+    config: dict            # Chart.js config object
     caption: str | None
 
 
@@ -42,6 +42,89 @@ class Deliverable(TypedDict):
     model_card_summary: ModelCardSummary | None
 
 
+# ── New entities for updated spec ─────────────────────────────────────────────
+
+class DataSource(TypedDict):
+    name: str
+    source: str
+    date: str
+    rows: int | None
+
+
+class DataFreshnessMetadata(TypedDict):
+    last_run: str
+    next_scheduled_run: str
+    model_versions: dict[str, str]
+    data_sources: list[DataSource]
+    score_coverage: float
+    records_scored: int
+    warnings: list[str]
+
+
+class TrendPoint(TypedDict):
+    period_label: str
+    period_start: str
+    value: float
+    secondary_value: float | None
+
+
+class WinBackSegment(TypedDict):
+    segment_name: str
+    criterion: str
+    customer_count: int
+    ltv_avg: float | None
+    estimated_recoverable_revenue: float | None
+    top_cancellation_reason: str | None
+    pct_with_active_email: float | None
+    action: str | None
+    download_payload: str | None
+
+
+class ScoreRecord(TypedDict):
+    customer_id: str
+    score: float
+    tier: Literal["critical", "high", "medium", "low"]
+    churn_type: str | None
+    avg_ticket: float | None
+    days_at_risk: int
+    top_signal: str
+    recommended_action: str
+    account_name: str | None
+    mrr: float | None
+    days_to_renewal: int | None
+    cs_owner: str | None
+
+
+class CohortChannel(TypedDict):
+    channel: str
+    ltv_d30: float
+    ltv_d90: float
+    ltv_d180: float
+    ltv_d365: float
+    cac: float | None
+    payback_days: int | None
+    quality_stars: int
+    retention_curve: list[float]
+    budget_current: float | None
+    budget_suggested: float | None
+    budget_delta_pct: float | None
+    expected_ltv_impact: float | None
+
+
+class RFMSegment(TypedDict):
+    name: str
+    pct_of_base: float
+    customer_count: int
+    ltv_12m: float
+    ltv_24m: float
+    recommended_action: str
+    dominant_acquisition_channel: str | None
+    top_first_purchase_category: str | None
+    avg_ticket: float | None
+
+
+# ── Core entities ─────────────────────────────────────────────────────────────
+
 class TaskSection(TypedDict):
     task_id: str
     label: str
@@ -50,6 +133,11 @@ class TaskSection(TypedDict):
     insights: list[InsightMetric]
     deliverables: list[Deliverable]
     charts: list[EmbeddedChart]
+    score_records: list[ScoreRecord] | None
+    churn_trend: list[TrendPoint] | None
+    winback_segments: list[WinBackSegment] | None
+    cohort_channels: list[CohortChannel] | None
+    rfm_segments: list[RFMSegment] | None
 
 
 class CaseSummary(TypedDict):
@@ -71,6 +159,7 @@ class TimelineEvent(TypedDict):
 
 class DashboardContext(TypedDict):
     case: CaseSummary
+    freshness: DataFreshnessMetadata
     tasks: list[TaskSection]
     timeline: list[TimelineEvent]
     generated_at: str

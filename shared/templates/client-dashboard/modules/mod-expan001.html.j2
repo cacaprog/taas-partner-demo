@@ -1,0 +1,116 @@
+{% from 'modules/_macros.html.j2' import kpi_card, status_badge %}
+
+<section id="expan-001" aria-labelledby="expan-title">
+  <h1 class="section-title" id="expan-title">{{ task.label }}</h1>
+  <p class="section-subtitle">Segmentação RFM e projeção de LTV por segmento</p>
+
+  <div style="display:flex; align-items:center; gap: var(--s3); margin-bottom: var(--s6)">
+    {{ status_badge(task.status) }}
+  </div>
+
+  {% if task.status == "ready" %}
+
+  {# KPI strip #}
+  <div class="kpi-strip">
+    {% for m in task.insights %}
+    {{ kpi_card(m.label, m.value, m.unit, m.emphasis) }}
+    {% endfor %}
+  </div>
+
+  {# RFM segment cards #}
+  {% if task.rfm_segments %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Segmentos RFM</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: var(--s4); margin-top: var(--s4)">
+      {% for seg in task.rfm_segments %}
+      <div class="winback-card" onclick="showSegmentDetail('{{ loop.index0 }}')" style="cursor:pointer">
+        <div class="winback-segment-name">{{ seg.name }}</div>
+        <div class="winback-criterion" style="font-size:12px">{{ "%.1f" | format(seg.pct_of_base * 100) }}% da base · {{ seg.customer_count }} clientes</div>
+        <div class="winback-stat" style="margin-top: var(--s3)">LTV 12m: <strong>R$ {{ "{:,.0f}".format(seg.ltv_12m) }}</strong></div>
+        <div class="winback-stat">LTV 24m: <strong>R$ {{ "{:,.0f}".format(seg.ltv_24m) }}</strong></div>
+        <div class="winback-stat" style="margin-top: var(--s2); color: var(--info); font-size: 11px">{{ seg.recommended_action }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Segment detail dialogs #}
+  {% for seg in task.rfm_segments %}
+  <dialog id="seg-dialog-{{ loop.index0 }}" aria-labelledby="seg-title-{{ loop.index0 }}">
+    <button class="dialog-close" onclick="document.getElementById('seg-dialog-{{ loop.index0 }}').close()" aria-label="Fechar">✕</button>
+    <h2 class="card-title" id="seg-title-{{ loop.index0 }}" style="margin-bottom: var(--s4)">{{ seg.name }}</h2>
+    <div class="model-card-grid">
+      <div class="model-card-item"><dt>Clientes</dt><dd>{{ seg.customer_count }}</dd></div>
+      <div class="model-card-item"><dt>% da base</dt><dd>{{ "%.1f" | format(seg.pct_of_base * 100) }}%</dd></div>
+      <div class="model-card-item"><dt>LTV 12 meses</dt><dd>R$ {{ "{:,.0f}".format(seg.ltv_12m) }}</dd></div>
+      <div class="model-card-item"><dt>LTV 24 meses</dt><dd>R$ {{ "{:,.0f}".format(seg.ltv_24m) }}</dd></div>
+      {% if seg.dominant_acquisition_channel %}<div class="model-card-item"><dt>Canal dominante</dt><dd>{{ seg.dominant_acquisition_channel }}</dd></div>{% endif %}
+      {% if seg.top_first_purchase_category %}<div class="model-card-item"><dt>Categoria inicial</dt><dd>{{ seg.top_first_purchase_category }}</dd></div>{% endif %}
+      {% if seg.avg_ticket %}<div class="model-card-item"><dt>Ticket médio</dt><dd>R$ {{ "{:,.0f}".format(seg.avg_ticket) }}</dd></div>{% endif %}
+    </div>
+    <div style="margin-top: var(--s6); padding: var(--s4); background: var(--surface2); border-radius: var(--radius-badge)">
+      <div style="font-size: 11px; color: var(--muted); margin-bottom: var(--s2)">Ação recomendada</div>
+      <div style="font-size: 14px; color: var(--ink)">{{ seg.recommended_action }}</div>
+    </div>
+  </dialog>
+  {% endfor %}
+  <script>
+  function showSegmentDetail(idx) {
+    var d = document.getElementById('seg-dialog-' + idx);
+    if (d) d.showModal();
+  }
+  </script>
+  {% endif %}
+
+  {# Charts #}
+  {% set chart_ids = ["expan001-segments", "expan001-pareto", "expan001-ltv"] %}
+  {% for chart in task.charts %}
+  {% if chart.chart_id in chart_ids %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header"><h2 class="card-title">{{ chart.title }}</h2></div>
+    <div class="chart-wrap" style="height: 260px">
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"></canvas>
+    </div>
+    {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ chart.config | tojson }};
+    new Chart(document.getElementById('{{ chart.chart_id }}'), cfg);
+  })();
+  </script>
+  {% endif %}
+  {% endfor %}
+
+  {# Deliverables #}
+  {% if task.deliverables %}
+  <div class="card" style="margin-top: var(--s6)">
+    <h2 class="card-title" style="margin-bottom: var(--s4)">Entregáveis</h2>
+    <div class="deliverable-list">
+      {% for d in task.deliverables %}
+      <div class="deliverable-item">
+        <div>
+          <div class="deliverable-name">{{ d.name }}</div>
+          <div class="deliverable-format">{{ d.format }} · {{ status_badge(d.status) }}</div>
+        </div>
+        {% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+        <a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'segments.csv' }}">Baixar CSV</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="card">
+    <div style="text-align:center; padding: var(--s10) 0; color: var(--muted)">
+      <div style="font-size: 32px; margin-bottom: var(--s4)">⏳</div>
+      <div style="font-size: 14px">Segmentação e projeção de LTV em andamento.</div>
+    </div>
+  </div>
+  {% endif %}
+
+</section>

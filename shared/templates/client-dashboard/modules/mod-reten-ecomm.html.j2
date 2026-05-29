@@ -1,0 +1,386 @@
+{% from 'modules/_macros.html.j2' import kpi_card %}
+
+<section id="reten-001" class="page-section" aria-labelledby="reten-title">
+  <h1 class="section-title" id="reten-title">{{ task.label }}</h1>
+
+  {% if task.status_note %}
+  <p class="section-subtitle" style="color: var(--warning)">{{ task.status_note }}</p>
+  {% endif %}
+
+  {% if task.status == "ready" %}
+
+  {# ── KPI strip ────────────────────────────────────────────────────────────── #}
+  <div class="kpi-strip">
+    {% for m in task.insights %}
+      {{ kpi_card(m.label, m.value, m.unit, m.emphasis) }}
+    {% endfor %}
+  </div>
+
+  {# ── Trend chart ──────────────────────────────────────────────────────────── #}
+  {% set trend_chart = task.charts | selectattr("chart_id", "equalto", "reten-trend") | first | default(None) %}
+  {% if task.churn_trend and trend_chart %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ trend_chart.title }}</h2>
+      <div class="chart-toggles">
+        <button class="toggle-btn active" id="toggle-pct" onclick="retenToggle('pct')">% em risco</button>
+        <button class="toggle-btn" id="toggle-mrr" onclick="retenToggle('mrr')">MRR em risco</button>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="{{ trend_chart.chart_id }}" role="img" aria-label="{{ trend_chart.title }}"></canvas>
+      {% if trend_chart.caption %}<p class="chart-caption">{{ trend_chart.caption }}</p>{% endif %}
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ trend_chart.config | tojson }};
+    new Chart(document.getElementById('{{ trend_chart.chart_id }}'), cfg);
+  })();
+  window.retenToggle = function(mode) {
+    var pctBtn = document.getElementById('toggle-pct');
+    var mrrBtn = document.getElementById('toggle-mrr');
+    var chart = Chart.getChart('{{ trend_chart.chart_id }}');
+    if (!chart) return;
+    if (mode === 'pct') {
+      pctBtn.classList.add('active');
+      mrrBtn.classList.remove('active');
+      chart.data.datasets.forEach(function(ds, i) {
+        chart.setDatasetVisibility(i, i === 0);
+      });
+    } else {
+      mrrBtn.classList.add('active');
+      pctBtn.classList.remove('active');
+      chart.data.datasets.forEach(function(ds, i) {
+        chart.setDatasetVisibility(i, i === 1);
+      });
+    }
+    chart.update();
+  };
+  </script>
+  {% endif %}
+
+  {# ── Risk distribution chart ──────────────────────────────────────────────── #}
+  {% set risk_chart = task.charts | selectattr("chart_id", "equalto", "reten-risk-dist") | first | default(None) %}
+  {% if risk_chart %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ risk_chart.title }}</h2>
+    </div>
+    <div class="filter-chips" id="risk-dist-filters">
+      <button class="chip active" data-tier="all">Todos</button>
+      <button class="chip" data-tier="critical">Critical</button>
+      <button class="chip" data-tier="high">High</button>
+      <button class="chip" data-tier="medium">Medium</button>
+      <button class="chip" data-tier="low">Low</button>
+    </div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="{{ risk_chart.chart_id }}" role="img" aria-label="{{ risk_chart.title }}"></canvas>
+      {% if risk_chart.caption %}<p class="chart-caption">{{ risk_chart.caption }}</p>{% endif %}
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ risk_chart.config | tojson }};
+    new Chart(document.getElementById('{{ risk_chart.chart_id }}'), cfg);
+  })();
+  document.querySelectorAll('#risk-dist-filters .chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#risk-dist-filters .chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      var tier = chip.dataset.tier;
+      var chart = Chart.getChart('{{ risk_chart.chart_id }}');
+      if (!chart) return;
+      chart.data.datasets.forEach(function(ds) {
+        var visible = tier === 'all' || (ds.label && ds.label.toLowerCase() === tier);
+        ds.hidden = !visible;
+      });
+      chart.update();
+    });
+  });
+  </script>
+  {% endif %}
+
+  {# ── Score distribution histogram ─────────────────────────────────────────── #}
+  {% set hist_chart = task.charts | selectattr("chart_id", "equalto", "reten-score-hist") | first | default(None) %}
+  {% if hist_chart %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ hist_chart.title }}</h2>
+    </div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="{{ hist_chart.chart_id }}" role="img" aria-label="{{ hist_chart.title }}"></canvas>
+      {% if hist_chart.caption %}<p class="chart-caption">{{ hist_chart.caption }}</p>{% endif %}
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ hist_chart.config | tojson }};
+    new Chart(document.getElementById('{{ hist_chart.chart_id }}'), cfg);
+  })();
+  </script>
+  {% endif %}
+
+  {# ── Interactive score table ──────────────────────────────────────────────── #}
+  {% if task.score_records and task.score_records | length > 0 %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Score de Churn — Ações Prioritárias</h2>
+    </div>
+
+    <div class="filter-chips" id="tier-filters">
+      <button class="chip active" data-filter="all">Todos</button>
+      <button class="chip" data-filter="critical">Critical</button>
+      <button class="chip" data-filter="high">High</button>
+      <button class="chip" data-filter="medium">Medium</button>
+      <button class="chip" data-filter="low">Low</button>
+    </div>
+
+    <div class="table-controls">
+      <span class="bulk-badge" id="bulk-badge">{{ task.score_records | length }} clientes</span>
+      <button class="btn btn-primary" id="export-selected-btn" onclick="exportSelected()">Exportar selecionados</button>
+    </div>
+
+    <script id="score-data" type="application/json">{{ task.score_records | tojson }}</script>
+
+    <div style="overflow-x:auto">
+      <table class="data-table" id="score-table" aria-label="Score de churn dos clientes">
+        <caption class="sr-only">Score de churn — lista de clientes por risco</caption>
+        <thead>
+          <tr>
+            <th scope="col"><input type="checkbox" id="select-all" aria-label="Selecionar todos"></th>
+            <th scope="col" data-col="customer_id">Cliente <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="score">Score <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="tier">Segmento <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="churn_type">Tipo</th>
+            <th scope="col" data-col="days_at_risk">Dias em risco <span class="sort-icon">⇅</span></th>
+            <th scope="col" data-col="top_signal">Sinal principal</th>
+            <th scope="col" data-col="recommended_action">Ação recomendada</th>
+          </tr>
+        </thead>
+        <tbody id="score-tbody">
+          {% for r in task.score_records %}
+          <tr data-tier="{{ r.tier }}" data-idx="{{ loop.index0 }}">
+            <td><input type="checkbox" class="row-check" data-idx="{{ loop.index0 }}" aria-label="Selecionar {{ r.customer_id }}"></td>
+            <td>{{ r.customer_id }}</td>
+            <td><strong>{{ "%.2f" | format(r.score) }}</strong></td>
+            <td><span class="badge badge-{{ r.tier }}">{{ r.tier }}</span></td>
+            <td class="muted">{{ r.churn_type or '—' }}</td>
+            <td class="muted">{{ r.days_at_risk }}</td>
+            <td>{{ r.top_signal }}</td>
+            <td>{{ r.recommended_action }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="score-pagination">
+      <button class="page-btn" id="prev-page" disabled>&#8249; Anterior</button>
+      <span id="page-info">1 / 1</span>
+      <button class="page-btn" id="next-page">Próxima &#8250;</button>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var PAGE_SIZE = 20;
+    var currentPage = 1;
+    var activeFilter = 'all';
+    var sortCol = null, sortDir = 1;
+    var selected = new Set();
+
+    var tbody = document.getElementById('score-tbody');
+    if (!tbody) return;
+    var allRows = Array.from(tbody.querySelectorAll('tr'));
+
+    function getVisibleRows() {
+      return allRows.filter(function(r) {
+        return !r.classList.contains('hidden-row');
+      });
+    }
+
+    function applyFilter() {
+      allRows.forEach(function(r) {
+        var tier = r.dataset.tier;
+        var show = activeFilter === 'all' || tier === activeFilter;
+        r.classList.toggle('hidden-row', !show);
+      });
+      currentPage = 1;
+      applyPagination();
+      updateBulkBadge();
+    }
+
+    function applyPagination() {
+      var visible = getVisibleRows();
+      var total = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+      if (currentPage > total) currentPage = total;
+      visible.forEach(function(r, i) {
+        var show = i >= (currentPage - 1) * PAGE_SIZE && i < currentPage * PAGE_SIZE;
+        r.style.display = show ? '' : 'none';
+      });
+      document.getElementById('page-info').textContent = currentPage + ' / ' + total;
+      document.getElementById('prev-page').disabled = currentPage <= 1;
+      document.getElementById('next-page').disabled = currentPage >= total;
+    }
+
+    function updateBulkBadge() {
+      var badge = document.getElementById('bulk-badge');
+      if (!badge) return;
+      if (selected.size > 0) {
+        badge.textContent = selected.size + ' clientes selecionados';
+        badge.classList.add('active');
+      } else {
+        badge.textContent = getVisibleRows().length + ' clientes';
+        badge.classList.remove('active');
+      }
+    }
+
+    document.querySelectorAll('#tier-filters .chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('#tier-filters .chip').forEach(function(c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        selected.clear();
+        applyFilter();
+      });
+    });
+
+    document.getElementById('prev-page').addEventListener('click', function() { currentPage--; applyPagination(); });
+    document.getElementById('next-page').addEventListener('click', function() { currentPage++; applyPagination(); });
+
+    var selAll = document.getElementById('select-all');
+    if (selAll) {
+      selAll.addEventListener('change', function() {
+        getVisibleRows().forEach(function(r) {
+          var cb = r.querySelector('.row-check');
+          if (cb) {
+            cb.checked = selAll.checked;
+            var idx = r.dataset.idx;
+            if (selAll.checked) selected.add(idx); else selected.delete(idx);
+          }
+        });
+        updateBulkBadge();
+      });
+    }
+    tbody.addEventListener('change', function(e) {
+      if (!e.target.classList.contains('row-check')) return;
+      var idx = e.target.dataset.idx;
+      if (e.target.checked) selected.add(idx); else selected.delete(idx);
+      updateBulkBadge();
+    });
+
+    window.exportSelected = function() {
+      var scoreDataEl = document.getElementById('score-data');
+      if (!scoreDataEl) return;
+      var records = JSON.parse(scoreDataEl.textContent);
+      var toExport = selected.size > 0
+        ? records.filter(function(_, i) { return selected.has(String(i)); })
+        : records;
+      var cols = ['customer_id', 'score', 'tier', 'churn_type', 'days_at_risk', 'top_signal', 'recommended_action'];
+      var csv = cols.join(',') + '\n' + toExport.map(function(r) {
+        return cols.map(function(c) {
+          var v = r[c] == null ? '' : String(r[c]);
+          return v.includes(',') ? '"' + v + '"' : v;
+        }).join(',');
+      }).join('\n');
+      var a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'churn_scores_export.csv';
+      a.click();
+    };
+
+    document.querySelectorAll('#score-table th[data-col]').forEach(function(th) {
+      th.addEventListener('click', function() {
+        var col = th.dataset.col;
+        document.querySelectorAll('#score-table th').forEach(function(h) { h.classList.remove('sorted'); });
+        if (sortCol === col) sortDir *= -1; else { sortCol = col; sortDir = 1; }
+        th.classList.add('sorted');
+        var icon = th.querySelector('.sort-icon');
+        if (icon) icon.textContent = sortDir === 1 ? '↑' : '↓';
+        var colIdx = Array.from(th.parentElement.cells).indexOf(th);
+        allRows.sort(function(a, b) {
+          var av = a.cells[colIdx] ? a.cells[colIdx].textContent.trim() : '';
+          var bv = b.cells[colIdx] ? b.cells[colIdx].textContent.trim() : '';
+          var n = parseFloat(av) - parseFloat(bv);
+          if (!isNaN(n)) return n * sortDir;
+          return av.localeCompare(bv) * sortDir;
+        });
+        allRows.forEach(function(r) { tbody.appendChild(r); });
+        applyFilter();
+      });
+    });
+
+    applyFilter();
+  })();
+  </script>
+  {% endif %}
+
+  {# ── Win-back pipeline ────────────────────────────────────────────────────── #}
+  {% if task.winback_segments %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Pipeline de Win-back</h2>
+    </div>
+    <div class="winback-grid">
+      {% for seg in task.winback_segments %}
+      <div class="winback-card">
+        <div class="winback-segment-name">{{ seg.segment_name }}</div>
+        <div class="winback-criterion">{{ seg.criterion }}</div>
+        <div class="winback-stat"><strong>{{ seg.customer_count }}</strong> clientes</div>
+        {% if seg.estimated_recoverable_revenue %}
+        <div class="winback-stat">Receita recuperável: <strong>R$ {{ "{:,.0f}".format(seg.estimated_recoverable_revenue) }}</strong></div>
+        {% endif %}
+        {% if seg.action %}
+        <div class="winback-stat" style="margin-top: var(--s2); color: var(--ink)">{{ seg.action }}</div>
+        {% endif %}
+        {% if seg.download_payload %}
+        <a class="btn" style="margin-top: var(--s3)" href="data:text/csv;base64,{{ seg.download_payload }}" download="winback_{{ seg.segment_name | replace(' ', '_') }}.csv">Exportar segmento</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Deliverables ─────────────────────────────────────────────────────────── #}
+  <div class="card" style="margin-top: var(--s6)">
+    <h2 class="card-title" style="margin-bottom: var(--s4)">Entregáveis</h2>
+    <div class="deliverable-list">
+      {% for d in task.deliverables %}
+      <div class="deliverable-item">
+        <div>
+          <div class="deliverable-name">{{ d.name }}</div>
+          <div class="deliverable-format">{{ d.format }} · <span class="badge badge-{{ d.status }}">{{ d.status }}</span></div>
+        </div>
+        {% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+        <a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'download.csv' }}">Baixar CSV</a>
+        {% endif %}
+      </div>
+      {% if d.import_guide %}
+      <div class="import-guide" style="padding: var(--s3) var(--s5)">
+        <div class="collapsible-trigger">Guia de importação ({{ d.import_guide.esp_name }})<span class="chevron">&#9660;</span></div>
+        <div class="collapsible-body"><ol>{% for step in d.import_guide.steps %}<li>{{ step }}</li>{% endfor %}</ol></div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  {% else %}
+  {# ── Pending / in_progress placeholder ───────────────────────────────────── #}
+  <div class="card" style="margin-top: var(--s6); text-align: center; padding: var(--s12) var(--s8)">
+    {% if task.status == "blocked" %}
+    <p style="color: var(--danger); font-size: 14px; margin-bottom: var(--s2)">Esta análise está bloqueada.</p>
+    {% else %}
+    <p style="color: var(--muted); font-size: 14px; margin-bottom: var(--s2)">
+      {% if task.status == "in_progress" %}Análise em andamento…{% else %}Análise pendente de início.{% endif %}
+    </p>
+    {% endif %}
+    {% if task.status_note %}
+    <p style="color: var(--subtle); font-size: 13px">{{ task.status_note }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</section>

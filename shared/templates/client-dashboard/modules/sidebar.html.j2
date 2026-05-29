@@ -1,0 +1,53 @@
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Conectivo</div>
+    <div class="brand-sub">TaaS Platform</div>
+  </div>
+
+  <div class="sidebar-meta">
+    {{ case.case_id | upper }} · {{ case.vertical }}<br>
+    {% if freshness is defined %}
+    <span style="color: var(--subtle)">{{ freshness.last_run[:10] if freshness.last_run else generated_at }}</span>
+    {% endif %}
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Módulos do dashboard">
+    <!-- Overview always first -->
+    <button class="sidebar-nav-link active" data-page="overview" aria-current="page">
+      <span class="sidebar-nav-label">Visão Geral</span>
+    </button>
+
+    <!-- One link per contracted task -->
+    {% set task_labels = {
+      "DIAG-001": "Diagnóstico de Dados",
+      "RETEN-001": "Churn & Retenção",
+      "AQUIS-001": "Lead Scoring",
+      "AQUIS-002": "Cohort por Canal",
+      "EXPAN-001": "Segmentação RFM"
+    } %}
+    {% for task_id in case.contracted_tasks %}
+    <button class="sidebar-nav-link" data-page="{{ task_id | lower | replace('-', '') }}" aria-current="false">
+      <span class="sidebar-nav-label">{{ task_labels.get(task_id, task_id) }}</span>
+      {% for task in tasks %}
+        {% if task.task_id == task_id %}
+        <span class="sidebar-nav-badge">{{ task.status[:2] | upper }}</span>
+        {% endif %}
+      {% endfor %}
+    </button>
+    {% endfor %}
+
+    <!-- Timeline always last -->
+    <button class="sidebar-nav-link" data-page="timeline" aria-current="false">
+      <span class="sidebar-nav-label">Linha do Tempo</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-filters">
+    <div class="sidebar-filters-label">Período</div>
+    <div class="period-selector">
+      <button class="period-btn active" data-period="weekly">Semana</button>
+      <button class="period-btn" data-period="monthly">Mês</button>
+      <button class="period-btn" data-period="12w">12 sem.</button>
+    </div>
+  </div>
+</aside>

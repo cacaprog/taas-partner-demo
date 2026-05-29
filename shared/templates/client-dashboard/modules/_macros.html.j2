@@ -1,0 +1,40 @@
+{# Reusable macros for the client dashboard #}
+
+{% macro kpi_card(label, value, unit=None, emphasis="neutral", delta=None, delta_direction="neutral", time_window=None, source_label=None) %}
+<div class="kpi-card">
+  <div class="kpi-label">{{ label }}</div>
+  <div class="kpi-tooltip-anchor">
+    <div class="kpi-value">{{ value }}{% if unit %}<small style="font-size:0.45em;margin-left:4px;color:var(--muted)">{{ unit }}</small>{% endif %}</div>
+    {% if source_label %}
+    <div class="kpi-tooltip">{{ source_label }}</div>
+    {% endif %}
+  </div>
+  {% if delta %}
+  <div class="kpi-delta {{ delta_direction }}">{{ delta }}</div>
+  {% endif %}
+  {% if time_window %}
+  <div class="kpi-window">{{ time_window }}</div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro status_badge(status) %}
+<span class="badge badge-{{ status }}">
+  {% if status == "ready" %}Concluído
+  {% elif status == "in_progress" %}Em andamento
+  {% elif status == "pending" %}Pendente
+  {% elif status == "blocked" %}Bloqueado
+  {% else %}{{ status }}
+  {% endif %}
+</span>
+{% endmacro %}
+
+{% macro deliverable_download(d) %}
+{% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+<a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'download.csv' }}">Baixar CSV</a>
+{% elif d.status == "pending" %}
+<span class="badge badge-pending">Em preparação</span>
+{% elif d.status == "blocked" %}
+<span class="badge badge-blocked">Bloqueado</span>
+{% endif %}
+{% endmacro %}

@@ -1,86 +1,190 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard · {{ case.case_id | upper }} · Conectivo TaaS</title>
   <style>
-    {{ css_content }}
+    {{ font_face_css | safe }}
+    {{ css | safe }}
   </style>
-  {% if plotly_js %}
-  <script>{{ plotly_js }}</script>
-  {% endif %}
+  <script>{{ chartjs_bundle | safe }}</script>
 </head>
 <body>
-<div class="dashboard-wrapper">
 
-  {% include "components/header.html.j2" %}
+{% if freshness is defined %}
+{% include "modules/header.html.j2" %}
+{% endif %}
 
-  {% set first_task_id = tasks[0].task_id if tasks else "" %}
-  {% set active_task = first_task_id %}
+<div class="layout">
+  {% include "modules/sidebar.html.j2" %}
 
-  {% include "components/nav.html.j2" %}
+  <main class="content">
 
-  {% for task_id in case.contracted_tasks %}
-    {% if task_id == "DIAG-001" %}
-      {% include "components/task-diag.html.j2" %}
-    {% elif task_id == "RETEN-001" %}
-      {% include "components/task-reten.html.j2" %}
-    {% elif task_id == "AQUIS-001" %}
-      {% include "components/task-aquis001.html.j2" %}
-    {% elif task_id == "AQUIS-002" %}
-      {% include "components/task-aquis002.html.j2" %}
-    {% elif task_id == "EXPAN-001" %}
-      {% include "components/task-expan001.html.j2" %}
-    {% endif %}
-  {% endfor %}
+    <div id="page-overview" class="page-section active">
+      {% include "modules/overview.html.j2" %}
+    </div>
 
-  {% include "components/timeline.html.j2" %}
+    {% for task in tasks %}
+      {% set task_id = task.task_id %}
+      <div id="page-{{ task_id | lower | replace('-', '') }}" class="page-section">
+        {% if task_id == "DIAG-001" %}
+          {% include "modules/mod-diag.html.j2" %}
+        {% elif task_id == "RETEN-001" %}
+          {% if case.vertical and 'saas' in case.vertical | lower %}
+            {% include "modules/mod-reten-saas.html.j2" %}
+          {% else %}
+            {% include "modules/mod-reten-ecomm.html.j2" %}
+          {% endif %}
+        {% elif task_id == "AQUIS-001" %}
+          {% include "modules/mod-aquis001.html.j2" %}
+        {% elif task_id == "AQUIS-002" %}
+          {% include "modules/mod-aquis002.html.j2" %}
+        {% elif task_id == "EXPAN-001" %}
+          {% include "modules/mod-expan001.html.j2" %}
+        {% endif %}
+      </div>
+    {% endfor %}
 
-  <footer class="dashboard-footer">
-    <span>Conectivo TaaS · {{ case.primary_contact }}</span>
-    <span>Gerado em {{ generated_at }}</span>
-  </footer>
+    <div id="page-timeline" class="page-section">
+      {% include "components/timeline.html.j2" %}
+    </div>
 
+    <footer class="dashboard-footer">
+      <span>Conectivo TaaS · {{ case.primary_contact }}</span>
+      <span>Gerado em {{ generated_at }}</span>
+    </footer>
+
+  </main>
 </div>
 
 <script>
 (function() {
-  var tabs = document.querySelectorAll('.task-nav-tab');
-  var sections = document.querySelectorAll('.task-section');
-
-  function showSection(target) {
-    sections.forEach(function(s) { s.classList.remove('active'); });
-    tabs.forEach(function(t) {
-      t.classList.remove('active');
-      t.setAttribute('aria-selected', 'false');
+  // ── Page router ────────────────────────────────────────────────────────
+  function showPage(pageId) {
+    document.querySelectorAll('.page-section').forEach(function(el) {
+      el.classList.remove('active');
     });
-    var section = document.getElementById(target);
-    if (section) { section.classList.add('active'); }
-    tabs.forEach(function(t) {
-      if (t.getAttribute('data-target') === target) {
-        t.classList.add('active');
-        t.setAttribute('aria-selected', 'true');
-      }
+    document.querySelectorAll('.sidebar-nav-link').forEach(function(el) {
+      el.classList.remove('active');
+      el.setAttribute('aria-current', 'false');
     });
-    if (history.replaceState) {
-      history.replaceState(null, null, '#' + target);
+    var page = document.getElementById('page-' + pageId);
+    if (page) { page.classList.add('active'); }
+    var link = document.querySelector('[data-page="' + pageId + '"]');
+    if (link) {
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    }
+    document.title = (link ? link.querySelector('.sidebar-nav-label').textContent.trim() : pageId)
+      + ' · {{ case.case_id | upper }} · Conectivo TaaS';
+    if (history.pushState) {
+      history.pushState(null, '', '?page=' + pageId);
     }
   }
 
-  tabs.forEach(function(tab) {
-    tab.addEventListener('click', function() {
-      showSection(tab.getAttribute('data-target'));
+  document.querySelectorAll('.sidebar-nav-link[data-page]').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      showPage(link.getAttribute('data-page'));
     });
   });
 
-  var hash = window.location.hash.replace('#', '');
-  if (hash && document.getElementById(hash)) {
-    showSection(hash);
-  } else if (tabs.length > 0) {
-    showSection(tabs[0].getAttribute('data-target'));
+  var params = new URLSearchParams(window.location.search);
+  var initialPage = params.get('page') || 'overview';
+  showPage(initialPage);
+
+  // ── Collapsibles ───────────────────────────────────────────────────────
+  document.addEventListener('click', function(e) {
+    var trigger = e.target.closest('.collapsible-trigger');
+    if (!trigger) return;
+    trigger.classList.toggle('open');
+    var body = trigger.nextElementSibling;
+    if (body && body.classList.contains('collapsible-body')) {
+      body.classList.toggle('open');
+    }
+  });
+
+  // ── Period selector ────────────────────────────────────────────────────
+  document.querySelectorAll('.period-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.period-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      FilterState.set('period', btn.getAttribute('data-period'));
+    });
+  });
+})();
+
+// ── Filter state manager (US6) ──────────────────────────────────────────────
+var FilterState = (function() {
+  var STORAGE_KEY = 'dash-filters-{{ case.case_id }}';
+  var state = { period: 'weekly', channel: null, segment: null, cs_owner: null };
+
+  function load() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var stored = null;
+      try { stored = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+      var src = stored ? JSON.parse(stored) : null;
+      if (!src && params.get('period')) {
+        src = {
+          period: params.get('period'),
+          channel: params.get('channel'),
+          segment: params.get('segment'),
+          cs_owner: params.get('cs_owner'),
+        };
+      }
+      if (src) { Object.assign(state, src); }
+    } catch(e) {}
   }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    var params = new URLSearchParams();
+    Object.keys(state).forEach(function(k) { if (state[k]) params.set(k, state[k]); });
+    if (history.replaceState) {
+      var qs = params.toString();
+      var pageParam = new URLSearchParams(window.location.search).get('page');
+      if (pageParam) params.set('page', pageParam);
+      history.replaceState(null, '', '?' + params.toString());
+    }
+    dispatch();
+  }
+
+  function dispatch() {
+    var evt = new CustomEvent('filterchange', { detail: Object.assign({}, state) });
+    document.dispatchEvent(evt);
+    // Apply to .filterable rows
+    document.querySelectorAll('.filterable[data-channel]').forEach(function(row) {
+      var show = !state.channel || row.dataset.channel === state.channel;
+      row.classList.toggle('hidden-row', !show);
+    });
+    // Sync sidebar chips
+    if (state.channel) {
+      document.querySelectorAll('[data-filter-channel]').forEach(function(el) {
+        el.textContent = state.channel + ' ✕';
+      });
+    }
+    updateClearBtn();
+  }
+
+  function updateClearBtn() {
+    var activeCount = Object.values(state).filter(Boolean).filter(function(v) { return v !== 'weekly'; }).length;
+    var btn = document.getElementById('clear-all-filters');
+    if (btn) btn.style.display = activeCount >= 2 ? 'inline-flex' : 'none';
+  }
+
+  load();
+  dispatch();
+
+  return {
+    get: function(key) { return state[key]; },
+    set: function(key, val) { state[key] = val; save(); },
+    clear: function() { state = { period: 'weekly', channel: null, segment: null, cs_owner: null }; save(); },
+    getAll: function() { return Object.assign({}, state); },
+  };
 })();
 </script>
+
 </body>
 </html>

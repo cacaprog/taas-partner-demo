@@ -1,79 +1,148 @@
 from __future__ import annotations
 from pathlib import Path
+import math
 import pandas as pd
 from ...models import EmbeddedChart
+from ..chart_builder_base import (
+    build_chartjs_bar_config,
+    build_chartjs_line_config,
+)
+from ...readers.parquet_reader import read_churn_history
 
-_SEGMENT_COLORS = {
-    "low": "#16A34A",
-    "medium": "#D97706",
-    "high": "#EA580C",
-    "critical": "#DC2626",
+_RISK_COLORS = {
+    "critical": "#e05252",
+    "high":     "#e09252",
+    "medium":   "#d4c45a",
+    "low":      "#7db87d",
 }
+_SEGMENT_ORDER = ["critical", "high", "medium", "low"]
 
 
 def build(case_id: str) -> list[EmbeddedChart]:
     csv_path = Path(__file__).parents[4] / "cases" / case_id / "outputs" / "churn_scores.csv"
-    if not csv_path.exists():
-        return []
+    charts: list[EmbeddedChart] = []
 
+    # ── a) Risk distribution horizontal bar ───────────────────────────────────
+    if csv_path.exists():
+        try:
+            df = pd.read_csv(csv_path)
+            seg_col = "risk_segment" if "risk_segment" in df.columns else None
+            score_col = "churn_score" if "churn_score" in df.columns else None
+
+            if seg_col:
+                counts = df[seg_col].value_counts()
+                # keep canonical order
+                labels = [s for s in _SEGMENT_ORDER if s in counts.index]
+                values = [int(counts[s]) for s in labels]
+                colors = [_RISK_COLORS[s] for s in labels]
+                config = build_chartjs_bar_config(
+                    labels=labels,
+                    datasets=[{
+                        "label": "Customers",
+                        "data": values,
+                        "backgroundColor": colors,
+                        "borderWidth": 0,
+                    }],
+                    horizontal=True,
+                )
+                charts.append(EmbeddedChart(
+                    chart_id="reten-risk-dist",
+                    title="Risk Segment Distribution",
+                    config=config,
+                    caption=None,
+                ))
+
+            # ── b) Score distribution histogram ───────────────────────────────
+            if score_col:
+                bins = 10
+                bin_edges = [i / bins for i in range(bins + 1)]
+                bin_labels = [f"{bin_edges[i]:.1f}–{bin_edges[i+1]:.1f}" for i in range(bins)]
+                bin_counts = [0] * bins
+                for score in df[score_col].dropna():
+                    idx = min(int(math.floor(score * bins)), bins - 1)
+                    bin_counts[idx] += 1
+                config_hist = build_chartjs_bar_config(
+                    labels=bin_labels,
+                    datasets=[{
+                        "label": "Customers",
+                        "data": bin_counts,
+                        "backgroundColor": "#6b9fd4",
+                        "borderWidth": 0,
+                    }],
+                )
+                charts.append(EmbeddedChart(
+                    chart_id="reten-score-hist",
+                    title="Churn Score Distribution",
+                    config=config_hist,
+                    caption="Scores near 1 indicate high churn risk.",
+                ))
+        except Exception:
+            pass
+
+    # ── c) Churn trend line (dual Y) ──────────────────────────────────────────
     try:
-        import plotly.graph_objects as go
-    except ImportError:
-        return []
+        trend = read_churn_history(case_id)
+        if trend:
+            x_labels = [tp["period_label"] for tp in trend]
+            pct_data = [tp["value"] for tp in trend]
+            mrr_data = [tp["secondary_value"] if tp["secondary_value"] is not None else 0 for tp in trend]
 
-    df = pd.read_csv(csv_path)
-    charts = []
+            extra_options = {
+                "scales": {
+                    "x": {
+                        "grid": {"color": "rgba(255,255,255,0.06)"},
+                        "ticks": {"color": "#5a5a5a"},
+                    },
+                    "y": {
+                        "grid": {"color": "rgba(255,255,255,0.06)"},
+                        "ticks": {"color": "#5a5a5a"},
+                        "position": "left",
+                    },
+                    "y2": {
+                        "grid": {"display": False},
+                        "ticks": {"color": "#5a5a5a"},
+                        "position": "right",
+                    },
+                }
+            }
 
-    segment_col = "risk_segment" if "risk_segment" in df.columns else None
-    if segment_col:
-        counts = df[segment_col].value_counts()
-        labels = list(counts.index)
-        values = list(counts.values)
-        colors = [_SEGMENT_COLORS.get(l.lower(), "#9CA3AF") for l in labels]
-        fig_donut = go.Figure(go.Pie(
-            labels=labels,
-            values=values,
-            hole=0.55,
-            marker_colors=colors,
-            textinfo="label+percent",
-        ))
-        fig_donut.update_layout(
-            height=280,
-            margin=dict(l=0, r=0, t=10, b=10),
-            paper_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size=12),
-            showlegend=False,
-        )
-        charts.append(EmbeddedChart(
-            chart_id="reten-segment-donut",
-            title="Distribuição por Segmento de Risco",
-            html_div=fig_donut.to_html(full_html=False, include_plotlyjs=False, div_id="reten-segment-donut"),
-            caption=None,
-        ))
+            datasets = [
+                {
+                    "label": "% At Risk",
+                    "data": pct_data,
+                    "yAxisID": "y",
+                    "borderColor": "#6b9fd4",
+                    "backgroundColor": "transparent",
+                    "tension": 0.3,
+                    "fill": False,
+                    "pointRadius": 3,
+                },
+                {
+                    "label": "MRR at Risk",
+                    "data": mrr_data,
+                    "yAxisID": "y2",
+                    "borderColor": "#d4a847",
+                    "backgroundColor": "transparent",
+                    "tension": 0.3,
+                    "borderDash": [4, 4],
+                    "fill": False,
+                    "pointRadius": 3,
+                },
+            ]
 
-    score_col = "churn_score" if "churn_score" in df.columns else None
-    if score_col:
-        fig_hist = go.Figure(go.Histogram(
-            x=df[score_col],
-            nbinsx=20,
-            marker_color="#0F4C81",
-            marker_line_color="#EBF2FB",
-            marker_line_width=1,
-        ))
-        fig_hist.update_layout(
-            height=220,
-            margin=dict(l=0, r=0, t=10, b=10),
-            xaxis=dict(title="Score de Churn (0–1)", tickformat=".1f"),
-            yaxis=dict(title="Clientes"),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size=12),
-        )
-        charts.append(EmbeddedChart(
-            chart_id="reten-score-hist",
-            title="Distribuição do Score de Churn",
-            html_div=fig_hist.to_html(full_html=False, include_plotlyjs=False, div_id="reten-score-hist"),
-            caption="Scores próximos de 1 indicam alto risco de abandono.",
-        ))
+            config_trend = build_chartjs_line_config(
+                labels=x_labels,
+                datasets=datasets,
+                legend=True,
+                extra_options=extra_options,
+            )
+            charts.append(EmbeddedChart(
+                chart_id="reten-trend",
+                title="Churn Trend Over Time",
+                config=config_trend,
+                caption=None,
+            ))
+    except Exception:
+        pass
 
     return charts

@@ -1,0 +1,169 @@
+{% from 'modules/_macros.html.j2' import kpi_card, status_badge %}
+
+<section id="aquis-001" aria-labelledby="aquis001-title">
+  <h1 class="section-title" id="aquis001-title">{{ task.label }}</h1>
+  <p class="section-subtitle">Lead scoring e fila de prospecção SDR por prioridade</p>
+
+  <div style="display:flex; align-items:center; gap: var(--s3); margin-bottom: var(--s6)">
+    {{ status_badge(task.status) }}
+  </div>
+
+  {% if task.status == "ready" %}
+
+  {# KPI strip #}
+  <div class="kpi-strip">
+    {% for m in task.insights %}
+    {{ kpi_card(m.label, m.value, m.unit, m.emphasis) }}
+    {% endfor %}
+  </div>
+
+  {# SDR queue tabs #}
+  {% if task.score_records %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Fila de Prospecção SDR</h2>
+      <button class="btn btn-primary" onclick="exportLeads()">Exportar lista</button>
+    </div>
+
+    {# Tab nav #}
+    <div class="filter-chips" id="sdr-tabs" style="margin-bottom: var(--s4)">
+      <button class="chip active" data-sdr-tab="all">Todos
+        <span class="sidebar-nav-badge">{{ task.score_records | length }}</span>
+      </button>
+      {% set tiers = ["critical", "high", "medium", "low"] %}
+      {% set tab_labels = {"critical": "Hot", "high": "Warm", "medium": "Nurture", "low": "Suprimir"} %}
+      {% for tier in tiers %}
+      {% set count = task.score_records | selectattr('tier', 'equalto', tier) | list | length %}
+      {% if count > 0 %}
+      <button class="chip" data-sdr-tab="{{ tier }}">{{ tab_labels[tier] }}
+        <span class="sidebar-nav-badge">{{ count }}</span>
+      </button>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    {# Score data for JS #}
+    <script id="lead-score-data" type="application/json">{{ task.score_records | tojson }}</script>
+
+    <div style="overflow-x: auto">
+      <table class="data-table" id="lead-table" aria-label="Lista de leads por score de prioridade">
+        <caption class="sr-only">Leads ordenados por prioridade SDR</caption>
+        <thead>
+          <tr>
+            <th scope="col">Empresa</th>
+            <th scope="col">Score</th>
+            <th scope="col">Prioridade</th>
+            <th scope="col">Sinal principal</th>
+            <th scope="col">Dias no CRM</th>
+            <th scope="col">Ação recomendada</th>
+          </tr>
+        </thead>
+        <tbody id="lead-tbody">
+          {% for r in task.score_records %}
+          <tr data-tier="{{ r.tier }}">
+            <td style="font-weight:500">{{ r.account_name or r.customer_id }}</td>
+            <td><strong>{{ "%.0f" | format(r.score * 100) }}%</strong></td>
+            <td><span class="badge badge-{{ r.tier }}">{{ r.tier }}</span></td>
+            <td>{{ r.top_signal }}</td>
+            <td class="muted">{{ r.days_at_risk }}</td>
+            <td>{{ r.recommended_action }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var tbody = document.getElementById('lead-tbody');
+    if (!tbody) return;
+    var allRows = Array.from(tbody.querySelectorAll('tr'));
+    var activeTab = 'all';
+
+    function applyTab() {
+      allRows.forEach(function(r) {
+        var show = activeTab === 'all' || r.dataset.tier === activeTab;
+        r.classList.toggle('hidden-row', !show);
+      });
+    }
+
+    document.querySelectorAll('#sdr-tabs .chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('#sdr-tabs .chip').forEach(function(c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        activeTab = chip.dataset.sdrTab;
+        applyTab();
+      });
+    });
+
+    window.exportLeads = function() {
+      var dataEl = document.getElementById('lead-score-data');
+      if (!dataEl) return;
+      var records = JSON.parse(dataEl.textContent);
+      var filtered = activeTab === 'all' ? records : records.filter(function(r) { return r.tier === activeTab; });
+      var cols = ['customer_id', 'account_name', 'score', 'tier', 'top_signal', 'days_at_risk', 'recommended_action'];
+      var csv = cols.join(',') + '\n' + filtered.map(function(r) {
+        return cols.map(function(c) {
+          var v = r[c] == null ? '' : String(r[c]);
+          return v.includes(',') ? '"' + v + '"' : v;
+        }).join(',');
+      }).join('\n');
+      var a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'lead_scores_export.csv';
+      a.click();
+    };
+
+    applyTab();
+  })();
+  </script>
+  {% endif %}
+
+  {# Charts #}
+  {% for chart in task.charts %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header"><h2 class="card-title">{{ chart.title }}</h2></div>
+    <div class="chart-wrap" style="height: {% if chart.chart_id == 'aquis001-tiers' %}220px{% else %}260px{% endif %}">
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"></canvas>
+    </div>
+    {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ chart.config | tojson }};
+    new Chart(document.getElementById('{{ chart.chart_id }}'), cfg);
+  })();
+  </script>
+  {% endfor %}
+
+  {# Deliverables #}
+  {% if task.deliverables %}
+  <div class="card" style="margin-top: var(--s6)">
+    <h2 class="card-title" style="margin-bottom: var(--s4)">Entregáveis</h2>
+    <div class="deliverable-list">
+      {% for d in task.deliverables %}
+      <div class="deliverable-item">
+        <div>
+          <div class="deliverable-name">{{ d.name }}</div>
+          <div class="deliverable-format">{{ d.format }} · {{ status_badge(d.status) }}</div>
+        </div>
+        {% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+        <a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'leads.csv' }}">Baixar CSV</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="card">
+    <div style="text-align:center; padding: var(--s10) 0; color: var(--muted)">
+      <div style="font-size: 32px; margin-bottom: var(--s4)">⏳</div>
+      <div style="font-size: 14px">Lead scoring em andamento.</div>
+    </div>
+  </div>
+  {% endif %}
+
+</section>

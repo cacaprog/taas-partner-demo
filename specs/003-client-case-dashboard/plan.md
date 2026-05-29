@@ -17,10 +17,11 @@ A Python-based generator that reads structured QA artifacts and output data from
 **Language/Version**: Python 3.11+
 
 **Primary Dependencies**:
-- `jinja2` — HTML templating (conditional sections per task set)
-- `plotly` — interactive embedded charts (offline mode, no CDN)
+- `jinja2` — HTML templating (conditional sections per task set, macro reuse)
+- `chart.js` (v4, inlined ~200KB) — interactive charts embedded as JSON + `<canvas>` tags; offline, no CDN
 - `pandas` — reading CSV score files and cohort data
-- `pyyaml` — reading `tracker/cases.yaml` for timeline data
+- `pyarrow` — reading `.parquet` trend and cohort files
+- `pyyaml` — reading `tracker/cases.yaml` for timeline and metadata
 - `pytest` — test suite
 
 **Storage**: File-based — reads from `cases/{case-id}/qa/`, `cases/{case-id}/outputs/`, `tracker/cases.yaml`; writes to `cases/{case-id}/outputs/dashboard_client.html`
@@ -31,13 +32,22 @@ A Python-based generator that reads structured QA artifacts and output data from
 
 **Project Type**: Generator script (Python → self-contained HTML)
 
-**Performance Goals**: Dashboard generation completes in under 5 minutes; output file size under 5MB
+**Performance Goals**: Dashboard generation completes in under 5 minutes; output file size under 5MB (Chart.js bundle ~200KB; total budget well within target)
+
+**Design System** (per dashboard-spec.md §6):
+- Theme: dark (`--bg: #0c0c0c`, `--surface: #131313`)
+- Display font: Fraunces (variable, weight 300–400, inlined as base64 woff2)
+- Interface font: DM Sans (inlined as base64 woff2)
+- Semantic color scale: `--success: #7db87d`, `--warning: #d4a847`, `--danger: #e05252`, `--info: #6b9fd4`
+- Risk tiers: critical `#e05252`, high `#e09252`, medium `#d4c45a`, low `#7db87d`
+- Spacing: 4px base system
 
 **Constraints**:
-- Self-contained HTML: all JS, CSS, and chart data embedded inline — no external CDN or network call
+- Self-contained HTML: all JS, CSS, font data, and chart data embedded inline — no external CDN or network call
 - Case isolation: generator only reads from the specified `case_id` directory
 - Gate dependency: generator MUST only run after QA Gate 4 passes for all targeted tasks
 - Output is read-only: no interactive data input from the client side
+- Filter persistence: implemented in the embedded JS using `localStorage` + URL query params — no server state
 
 **Scale/Scope**: 3 case dashboards for MVP; template-driven so additional cases require no new code
 
@@ -79,20 +89,28 @@ specs/003-client-case-dashboard/
 
 ```text
 shared/
+├── assets/
+│   └── client-dashboard/
+│       ├── chartjs.min.js             # Chart.js v4 bundle, inlined at build time
+│       ├── fonts/
+│       │   ├── fraunces.woff2         # Fraunces variable font, base64-inlined
+│       │   └── dm-sans.woff2          # DM Sans variable font, base64-inlined
+│       └── styles/
+│           └── dashboard.css          # full dark-theme design system (§6 of spec)
 ├── templates/
 │   └── client-dashboard/
-│       ├── dashboard.html.j2          # root Jinja2 template
-│       ├── styles/
-│       │   └── main.css               # embedded stylesheet (minimalist)
-│       └── components/
-│           ├── header.html.j2         # case header + status badge
-│           ├── nav.html.j2            # task navigation tabs
-│           ├── task-diag.html.j2      # DIAG-001 section
-│           ├── task-reten.html.j2     # RETEN-001 section
-│           ├── task-aquis001.html.j2  # AQUIS-001 section (SaaS)
-│           ├── task-aquis002.html.j2  # AQUIS-002 section (Pet)
-│           ├── task-expan001.html.j2  # EXPAN-001 section (Moda)
-│           └── timeline.html.j2       # project timeline section
+│       ├── dashboard.html.j2          # root Jinja2 template (sidebar + page routing)
+│       └── modules/
+│           ├── _macros.html.j2        # reusable macros: kpi_card, badge, data_source_tooltip
+│           ├── overview.html.j2       # KPI strip + task summary cards
+│           ├── header.html.j2         # freshness indicator + period selector + global filters
+│           ├── sidebar.html.j2        # nav links (contracted tasks only)
+│           ├── mod-diag.html.j2       # DIAG-001: scorecard table + gap list + viability matrix
+│           ├── mod-reten-ecomm.html.j2  # RETEN-001 (Ecomm): trend chart + dist + score table + win-back
+│           ├── mod-reten-saas.html.j2   # RETEN-001 (SaaS): MRR donut + account list + CS filter
+│           ├── mod-aquis001.html.j2   # AQUIS-001 (SaaS): SDR queue tabs + pipeline chart
+│           ├── mod-aquis002.html.j2   # AQUIS-002 (Ecomm): LTV table + retention curve + budget reco
+│           └── mod-expan001.html.j2   # EXPAN-001: segment grid + Pareto + LTV projection
 └── generators/
     └── dashboard_generator.py         # core generation logic + CLI entrypoint
 
@@ -110,7 +128,7 @@ tests/
     └── test_dashboard_generator.py    # unit + integration tests
 ```
 
-**Structure Decision**: Shared generator in `shared/generators/` with Jinja2 templates in `shared/templates/client-dashboard/`. Each case has a thin wrapper in `cases/{case-id}/src/` following the existing `run_*.py` convention. Output always goes to `cases/{case-id}/outputs/dashboard_client.html`.
+**Structure Decision**: Shared generator in `shared/generators/` with Jinja2 templates in `shared/templates/client-dashboard/`. Each case has a thin wrapper in `cases/{case-id}/src/` following the existing `run_*.py` convention. Output always goes to `cases/{case-id}/outputs/dashboard_client.html`. Fonts and Chart.js are read from `shared/assets/` at build time and inlined as base64 / raw JS to satisfy the offline constraint.
 
 ---
 

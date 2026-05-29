@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Client Case Dashboard
+# Specification Quality Checklist: Client Case Analytics Dashboard
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-05-29

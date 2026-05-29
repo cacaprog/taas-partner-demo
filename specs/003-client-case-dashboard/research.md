@@ -32,64 +32,84 @@
 
 ## Decision 3: Chart Embedding Strategy
 
-**Decision**: Plotly charts rendered in Python and embedded as self-contained HTML divs using `plotly.io.to_html(full_html=False, include_plotlyjs='cdn')` — but with the Plotly JS bundle inlined at the top of the page once using `include_plotlyjs=True` on the first chart and `False` on subsequent charts.
+**Decision**: Chart.js v4 inlined as a single `<script>` tag (~200KB minified). Each chart is defined as a JSON dataset embedded in the HTML and rendered via `new Chart(ctx, config)` in the page's inline JS. The Python generator produces the JSON config objects; the Jinja2 template wires them to their `<canvas>` elements.
 
-**Rationale**: Plotly is already in the constitution stack. Its `to_html` method supports fully offline embedding. A single Plotly JS bundle (~3MB minified) is included once; all charts after that are pure JSON + a `<div>` reference. This keeps the total file size predictable and under the 5MB spec constraint.
+**Rationale**: The feature spec (§5.2) explicitly names Chart.js as the required library. Beyond the spec mandate, Chart.js is 15× smaller than Plotly (~200KB vs ~3MB), leaving ample budget within the 5MB file size constraint for embedded fonts and base64-encoded score files. The Python generator only needs to produce JSON config dicts — no chart rendering in Python — which simplifies the generator and eliminates the Plotly dependency.
 
 **Alternatives considered**:
-- matplotlib → base64 PNG: static images, no hover/tooltip interactivity. Acceptable for PDFs; wrong for a client dashboard.
-- Vega-Lite / D3: lighter runtime, but requires new dependency and authoring paradigm. No compelling advantage over already-approved Plotly.
+- Plotly (previously planned): ~3MB JS bundle alone; consumes 60% of the 5MB budget before any data is embedded. The spec explicitly chose Chart.js over Plotly for this reason.
+- matplotlib → base64 PNG: static images, no hover/tooltip interactivity. Wrong for a client analytics dashboard.
+- D3: smaller runtime but requires bespoke chart authoring for every chart type. Chart.js provides line, bar, doughnut, and scatter out of the box.
 - External CDN reference: violates the "no internet required" constraint.
 
 ---
 
 ## Decision 4: CSS Design System
 
-**Decision**: A single embedded `main.css` with a minimal design system: 2 accent colors (Conectivo brand), system font stack (no Google Fonts), 8-point spacing grid, and a card-based layout for sections.
+**Decision**: Dark-theme design system as specified in dashboard-spec.md §6. Custom hand-authored CSS with CSS custom properties. Fraunces (variable font) for KPI display numbers and Expan001 headings; DM Sans for all interface text. Both fonts inlined as base64 woff2 in a `<style>` block to satisfy the offline constraint.
 
-**Rationale**: External font loading would break the offline constraint. System fonts (e.g., `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto`) render well cross-platform. The 8-point grid ensures visual consistency without a CSS framework. Keeping it hand-authored (not Tailwind/Bootstrap) avoids a build step and a potentially large CSS bundle.
+**Rationale**: The spec defines the exact design system (§6.1–6.4) including the dark background (`#0c0c0c`), semantic color scale, and font pairing rationale. Fraunces creates immediate visual hierarchy for KPI values; DM Sans ensures legibility at small sizes. Hand-authored CSS avoids a build step and keeps the implementation aligned with the spec's 4px spacing system and specific border/radius tokens.
 
-**Design tokens** (established for implementation):
-```
---color-background:   #FAFAFA
---color-surface:      #FFFFFF
---color-border:       #E5E7EB
---color-accent:       #0F4C81   (Conectivo primary — navy)
---color-accent-light: #EBF2FB
---color-text-primary: #111827
---color-text-muted:   #6B7280
---color-success:      #16A34A
---color-warning:      #D97706
---color-danger:       #DC2626
---color-pending:      #9CA3AF
---space-base:         8px
---radius-card:        8px
---font-stack:         -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
+**Design tokens** (from dashboard-spec.md §6.2):
+```css
+/* Base */
+--bg:           #0c0c0c;
+--surface:      #131313;
+--surface2:     #1a1a1a;
+--border:       rgba(255,255,255,0.07);
+--border-em:    rgba(255,255,255,0.15);
+--ink:          #f0ede8;
+--muted:        rgba(240,237,232,0.45);
+--subtle:       rgba(240,237,232,0.20);
+
+/* Semantic */
+--success:      #7db87d;
+--warning:      #d4a847;
+--danger:       #e05252;
+--info:         #6b9fd4;
+
+/* Risk tiers */
+--risk-critical: #e05252;
+--risk-high:     #e09252;
+--risk-medium:   #d4c45a;
+--risk-low:      #7db87d;
+
+/* Spacing (4px base) */
+--space-1: 4px; --space-2: 8px; --space-3: 12px;
+--space-4: 16px; --space-5: 20px; --space-6: 24px;
+--space-8: 32px; --space-12: 48px;
 ```
 
 **Alternatives considered**:
-- Bootstrap: large file (~30KB CSS min), opinionated component classes that fight custom design. Overkill for a single-page static dashboard.
-- Tailwind CSS: requires a build step (PurgeCSS) to produce a minimal bundle. Incompatible with Jinja2 template composition without extra tooling.
+- Light theme (previously planned): The spec explicitly chose dark theme for the visual hierarchy benefit of Fraunces display numbers against dark backgrounds.
+- System font stack: The spec's Fraunces/DM Sans pairing is a deliberate differentiation from the "Inter in everything" default; system fonts would undermine the visual identity.
+- Tailwind CSS: requires a build step incompatible with the Python-only generator constraint.
 
 ---
 
 ## Decision 5: Data Input Contract — What the Generator Reads
 
-**Decision**: The generator reads the following structured files (all already produced by the existing pipeline):
+**Decision**: The generator reads the following structured files:
 
-| Source File | Used For |
-|-------------|----------|
-| `tracker/cases.yaml` | Case metadata, task statuses, planned/actual dates |
-| `cases/{case_id}/qa/gate1_report.json` | DIAG-001 insights: sources assessed, readiness verdict, risk summary |
-| `cases/{case_id}/qa/gate3_report.json` | Model performance metrics (AUC, precision, KS) |
-| `cases/{case_id}/qa/gate4_report.json` | Output completeness status per deliverable |
-| `cases/{case_id}/qa/metrics.json` | Model metrics for inline display |
-| `cases/{case_id}/outputs/scorecard.json` | DIAG-001 scorecard for inline metrics |
-| `cases/{case_id}/outputs/churn_scores.csv` | Risk segment distribution (RETEN-001) |
-| `cases/{case_id}/outputs/channel_ranking.csv` | LTV by channel (AQUIS-002, Pet) |
-| `cases/{case_id}/outputs/churn_scores.csv` (SaaS columns) | Account-level risk for SaaS RETEN |
+| Source File | Used For | New? |
+|-------------|----------|------|
+| `tracker/cases.yaml` | Case metadata, task statuses, planned/actual dates | Existing |
+| `cases/{id}/qa/gate1_report.json` | DIAG-001: sources assessed, readiness verdict, risk summary | Existing |
+| `cases/{id}/qa/gate3_report.json` | Model performance metrics (AUC, precision, KS) | Existing |
+| `cases/{id}/qa/gate4_report.json` | Output completeness status per deliverable | Existing |
+| `cases/{id}/qa/metrics.json` | Model metrics for inline display | Existing |
+| `cases/{id}/outputs/scorecard.json` | DIAG-001 scorecard for inline metrics | Existing |
+| `cases/{id}/outputs/churn_scores.csv` | Score list table (RETEN-001) + download payload | Existing |
+| `cases/{id}/outputs/channel_ranking.csv` | LTV by channel — summary row (AQUIS-002, Pet) | Existing |
+| `cases/{id}/qa/model_card.md` | Algorithm, key features, model version | Existing |
+| `cases/{id}/outputs/churn_history.parquet` | 12-week trend series for churn rate + MRR at risk | **New** |
+| `cases/{id}/outputs/winback_segments.csv` | Win-back pipeline segments (RETEN-001) | **New** |
+| `cases/{id}/outputs/cohort_by_channel.parquet` | LTV D30/D90/D180/D365 per channel + retention curve (AQUIS-002) | **New** |
+| `cases/{id}/outputs/dashboard_meta.json` | Data freshness metadata (source dates, next run, score coverage) | **New** |
 
-**Rationale**: The generator is a consumer of the existing pipeline, not a new producer. Reading from already-defined QA artifacts ensures case isolation (each file is namespaced by case directory) and enforces the gate dependency (Gate 4 report must exist and pass before the generator runs).
+The new files (`churn_history`, `winback_segments`, `cohort_by_channel`, `dashboard_meta`) must be produced by the RETEN-001 and AQUIS-002 pipeline steps before the dashboard generator runs.
+
+**Rationale**: The generator is a consumer of the existing pipeline, not a new producer. The four new files correspond directly to the new modules in the updated spec (12-week trend, win-back pipeline, retention curve, freshness indicator) and must be produced by the task pipeline steps, not by the generator itself.
 
 **Alternatives considered**:
 - Passing all metrics as CLI arguments: brittle, not self-documenting, hard to audit.

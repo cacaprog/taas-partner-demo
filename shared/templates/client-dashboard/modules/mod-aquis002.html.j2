@@ -1,0 +1,192 @@
+{% from 'modules/_macros.html.j2' import kpi_card, status_badge %}
+
+<section id="aquis-002" aria-labelledby="aquis002-title">
+  <h1 class="section-title" id="aquis002-title">{{ task.label }}</h1>
+  <p class="section-subtitle">LTV por canal de aquisição, curvas de retenção e recomendação de budget</p>
+
+  <div style="display:flex; align-items:center; gap: var(--s3); margin-bottom: var(--s6)">
+    {{ status_badge(task.status) }}
+  </div>
+
+  {% if task.status == "ready" %}
+
+  {# KPI strip #}
+  <div class="kpi-strip">
+    {% for m in task.insights %}
+    {{ kpi_card(m.label, m.value, m.unit, m.emphasis) }}
+    {% endfor %}
+  </div>
+
+  {# LTV Bar Chart #}
+  {% for chart in task.charts %}
+  {% if chart.chart_id == "aquis002-ltv-bar" %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ chart.title }}</h2>
+      <div class="chart-toggles">
+        <button class="toggle-btn active" data-ltv="absolute">Valores absolutos</button>
+        <button class="toggle-btn" data-ltv="index">Índice (média = 1.0)</button>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height: 260px">
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"></canvas>
+    </div>
+    {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ chart.config | tojson }};
+    var ltvChart = new Chart(document.getElementById('{{ chart.chart_id }}'), cfg);
+    document.querySelectorAll('[data-ltv]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('[data-ltv]').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        // Toggle is cosmetic in demo — full implementation would recalculate datasets
+      });
+    });
+  })();
+  </script>
+  {% endif %}
+  {% endfor %}
+
+  {# Cohort channel table #}
+  {% if task.cohort_channels %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Tabela LTV por Canal</h2>
+    </div>
+    <div style="overflow-x: auto">
+      <table class="data-table" aria-label="LTV por canal de aquisição">
+        <caption class="sr-only">Lifetime Value por canal de aquisição</caption>
+        <thead>
+          <tr>
+            <th scope="col">Canal</th>
+            <th scope="col">LTV D30</th>
+            <th scope="col">LTV D90</th>
+            <th scope="col">LTV D180</th>
+            <th scope="col">LTV D365</th>
+            <th scope="col">CAC</th>
+            <th scope="col">Payback</th>
+            <th scope="col">Qualidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ch in task.cohort_channels %}
+          <tr class="filterable" data-channel="{{ ch.channel | lower }}">
+            <td style="font-weight:500">{{ ch.channel }}</td>
+            <td>R$ {{ "{:,.0f}".format(ch.ltv_d30) }}</td>
+            <td>R$ {{ "{:,.0f}".format(ch.ltv_d90) }}</td>
+            <td>R$ {{ "{:,.0f}".format(ch.ltv_d180) }}</td>
+            <td>R$ {{ "{:,.0f}".format(ch.ltv_d365) }}</td>
+            <td class="muted">{% if ch.cac %}R$ {{ "{:,.0f}".format(ch.cac) }}{% else %}—{% endif %}</td>
+            <td class="muted">{% if ch.payback_days %}{{ ch.payback_days }}d{% else %}—{% endif %}</td>
+            <td>{% for _ in range(ch.quality_stars) %}★{% endfor %}{% for _ in range(3 - ch.quality_stars) %}<span style="opacity:.25">★</span>{% endfor %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# Budget reallocation table #}
+  {% set has_budget = task.cohort_channels | selectattr('budget_current') | list | length > 0 %}
+  {% if has_budget %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">Recomendação de Budget</h2>
+      <button class="btn" id="export-budget-btn">Exportar recomendação</button>
+    </div>
+    <div style="overflow-x: auto">
+      <table class="data-table" id="budget-table" aria-label="Recomendação de rebalanceamento de budget">
+        <thead>
+          <tr>
+            <th scope="col">Canal</th>
+            <th scope="col">Budget atual</th>
+            <th scope="col">Budget sugerido</th>
+            <th scope="col">Δ%</th>
+            <th scope="col">Impacto LTV esperado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ch in task.cohort_channels %}
+          {% if ch.budget_current %}
+          <tr>
+            <td style="font-weight:500">{{ ch.channel }}</td>
+            <td>R$ {{ "{:,.0f}".format(ch.budget_current) }}</td>
+            <td>R$ {{ "{:,.0f}".format(ch.budget_suggested or ch.budget_current) }}</td>
+            <td class="{% if ch.budget_delta_pct and ch.budget_delta_pct > 0 %}tier-low{% elif ch.budget_delta_pct and ch.budget_delta_pct < 0 %}tier-high{% else %}muted{% endif %}">
+              {% if ch.budget_delta_pct %}{{ "%+.1f" | format(ch.budget_delta_pct) }}%{% else %}—{% endif %}
+            </td>
+            <td>{% if ch.expected_ltv_impact %}+R$ {{ "{:,.0f}".format(ch.expected_ltv_impact) }}{% else %}—{% endif %}</td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+  document.getElementById('export-budget-btn')?.addEventListener('click', function() {
+    var rows = document.querySelectorAll('#budget-table tbody tr');
+    var csv = 'canal,budget_atual,budget_sugerido,delta_pct,impacto_ltv\n' +
+      Array.from(rows).map(function(r) {
+        return Array.from(r.cells).map(function(c) { return '"' + c.textContent.trim() + '"'; }).join(',');
+      }).join('\n');
+    var a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'budget_reallocation.csv';
+    a.click();
+  });
+  </script>
+  {% endif %}
+  {% endif %}
+
+  {# Retention curve chart #}
+  {% for chart in task.charts %}
+  {% if chart.chart_id == "aquis002-retention" %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header"><h2 class="card-title">{{ chart.title }}</h2></div>
+    <div class="chart-wrap" style="height: 260px">
+      <canvas id="{{ chart.chart_id }}" role="img" aria-label="{{ chart.title }}"></canvas>
+    </div>
+    {% if chart.caption %}<p class="chart-caption">{{ chart.caption }}</p>{% endif %}
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ chart.config | tojson }};
+    new Chart(document.getElementById('{{ chart.chart_id }}'), cfg);
+  })();
+  </script>
+  {% endif %}
+  {% endfor %}
+
+  {# Deliverables #}
+  {% if task.deliverables %}
+  <div class="card" style="margin-top: var(--s6)">
+    <h2 class="card-title" style="margin-bottom: var(--s4)">Entregáveis</h2>
+    <div class="deliverable-list">
+      {% for d in task.deliverables %}
+      <div class="deliverable-item">
+        <div>
+          <div class="deliverable-name">{{ d.name }}</div>
+          <div class="deliverable-format">{{ d.format }} · {{ status_badge(d.status) }}</div>
+        </div>
+        {% if d.status == "available" and d.download_payload and d.download_type == "base64_csv" %}
+        <a class="btn btn-primary" href="data:text/csv;base64,{{ d.download_payload }}" download="{{ d.filename or 'cohort.csv' }}">Baixar CSV</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="card">
+    <div style="text-align:center; padding: var(--s10) 0; color: var(--muted)">
+      <div style="font-size: 32px; margin-bottom: var(--s4)">⏳</div>
+      <div style="font-size: 14px">Análise de canais de aquisição em andamento.</div>
+    </div>
+  </div>
+  {% endif %}
+
+</section>

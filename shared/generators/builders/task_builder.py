@@ -1,6 +1,9 @@
 from __future__ import annotations
 from ..models import TaskSection
 from ..readers.cases_reader import get_case
+from ..readers.qa_readers import read_score_records
+from ..readers.winback_reader import read_winback_segments
+from ..readers.parquet_reader import read_churn_history, read_cohort_by_channel
 from .deliverable_builder import DeliverableBuilder
 from .insights import diag_insights, reten_insights, aquis001_insights, aquis002_insights, expan001_insights
 from .charts import diag_charts, reten_charts, aquis001_charts, aquis002_charts, expan001_charts
@@ -42,6 +45,40 @@ class TaskSectionBuilder:
             deliverables = self._deliverable_builder.build(task_id, dash_status)
             insights = self._build_insights(task_id, dash_status)
             charts = self._build_charts(task_id, dash_status)
+            # Populate module-specific rich data
+            score_records = None
+            churn_trend = None
+            winback_segments = None
+            cohort_channels = None
+            rfm_segments = None
+
+            if dash_status == "ready" and task_id in ("RETEN-001", "AQUIS-001"):
+                try:
+                    # Cap at 200 records for inline JSON size — sorted by score desc
+                    all_records = read_score_records(self.case_id)
+                    all_records.sort(key=lambda r: r.get("score", 0), reverse=True)
+                    score_records = all_records[:200]
+                except Exception:
+                    score_records = []
+
+            if task_id == "RETEN-001" and dash_status == "ready":
+                try:
+                    winback_segments = read_winback_segments(self.case_id)
+                except Exception:
+                    winback_segments = []
+
+            if task_id == "RETEN-001":
+                try:
+                    churn_trend = read_churn_history(self.case_id)
+                except Exception:
+                    churn_trend = []
+
+            if task_id == "AQUIS-002":
+                try:
+                    cohort_channels = read_cohort_by_channel(self.case_id)
+                except Exception:
+                    cohort_channels = []
+
             sections.append(TaskSection(
                 task_id=task_id,
                 label=_TASK_LABELS.get(task_id, task_id),
@@ -50,6 +87,11 @@ class TaskSectionBuilder:
                 insights=insights,
                 deliverables=deliverables,
                 charts=charts,
+                score_records=score_records,
+                churn_trend=churn_trend,
+                winback_segments=winback_segments,
+                cohort_channels=cohort_channels,
+                rfm_segments=rfm_segments,
             ))
         return sections
 
