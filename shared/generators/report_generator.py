@@ -84,3 +84,38 @@ class ReportGenerator:
         """
         tmpl = get_report_template("report.html.j2")
         return tmpl.render(**context)
+
+    def smoke_test(self, html: str) -> list[str]:
+        """Return violation strings. Empty list = smoke test passed.
+
+        Validates that the rendered HTML contains:
+        - All 4 required panels (verdict, insights, actions, data)
+        - 3-4 metric boxes
+        - At most 4 action rows
+
+        Args:
+            html: Rendered HTML string to validate.
+
+        Returns:
+            List of violation strings. Empty list means smoke test passed.
+        """
+        import re
+
+        violations = []
+
+        # Check for all 4 required panels
+        for panel_id in ("panel-verdict", "panel-insights", "panel-actions", "panel-data"):
+            if f'id="{panel_id}"' not in html:
+                violations.append(f"Missing panel: #{panel_id}")
+
+        # Count metric boxes (must be 3-4)
+        metric_boxes = len(re.findall(r'class="metric-box"', html))
+        if metric_boxes < 3 or metric_boxes > 4:
+            violations.append(f"Metric box count must be 3-4, got {metric_boxes}")
+
+        # Count action rows (must be ≤4)
+        action_rows = len(re.findall(r'class="action-row ', html))
+        if action_rows > 4:
+            violations.append(f"Action row count must be ≤4, got {action_rows}")
+
+        return violations

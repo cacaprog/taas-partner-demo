@@ -1,4 +1,11 @@
 from . import (
+    aquis001_executive_report,
+    aquis001_feature_analysis,
+    aquis001_integration_doc,
+    aquis001_models,
+    aquis001_pii_checker,
+    aquis001_score_enricher,
+    aquis001_vertical_config,
     aquis002_budget_matrix,
     aquis002_cohort_curves,
     aquis002_executive_report,

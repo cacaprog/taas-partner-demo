@@ -2,7 +2,7 @@
   "case_id": "dp-saas-001",
   "task_id": "AQUIS-001",
   "gate": 3,
-  "timestamp": "2026-05-29T14:42:57.043920",
+  "timestamp": "2026-06-02T14:40:40.585062",
   "status": "BLOCKED",
   "checks": [
     {

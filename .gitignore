@@ -52,6 +52,11 @@ cases/*/outputs/dashboard_*.html
 # Parquet files anywhere outside data/ (belt-and-suspenders)
 cases/*/outputs/*.parquet
 
+# ── Formal deliverables subdirectories (regenerate by running pipeline) ───────
+cases/*/outputs/aquis001/
+cases/*/outputs/aquis002/
+cases/*/outputs/diag001/
+
 # ── Secrets ───────────────────────────────────────────────────────────────────
 .env
 .env.*

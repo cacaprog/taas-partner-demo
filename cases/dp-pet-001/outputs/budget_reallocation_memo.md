@@ -1,6 +1,6 @@
 # Budget Reallocation Memo — dp-pet-001 / AQUIS-002
 
-**Gerado em:** 2026-05-29
+**Gerado em:** 2026-06-02
 
 ## Resumo Executivo
 

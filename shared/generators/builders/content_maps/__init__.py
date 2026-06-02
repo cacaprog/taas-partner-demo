@@ -55,3 +55,15 @@ class TaskContentMap(Protocol):
 #   REGISTRY["AQUIS-001"] = Aquis001Map()
 #
 REGISTRY: dict[str, TaskContentMap] = {}
+
+
+def get_registered_tasks() -> list[str]:
+    """Return sorted list of task IDs with registered content maps.
+
+    Useful for Gate 4 validation and other operations that need to verify
+    which catalog tasks are available.
+
+    Returns:
+        Sorted list of registered task IDs, e.g. ["AQUIS-001", "DIAG-001", ...].
+    """
+    return sorted(REGISTRY.keys())

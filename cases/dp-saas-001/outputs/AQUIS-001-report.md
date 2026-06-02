@@ -1,6 +1,6 @@
 # Lead Scoring Report — dp-saas-001 / AQUIS-001
 
-**Gerado em:** 2026-05-29
+**Gerado em:** 2026-06-02
 **Modelo:** lightgbm-aquis001-v1
 **Total de leads:** 1800
 
