@@ -14,6 +14,91 @@ from .diag001_vertical_config import VerticalConfig
 _TEMPLATES_DIR = Path(__file__).parents[2] / "templates" / "diag001"
 
 
+_GAP_PLAYBOOK: dict[str, dict[str, str]] = {
+    "historico_contratos": {
+        "root_cause": (
+            "Contratos sem data de início preenchida no CRM, ou o CRM foi adotado "
+            "há menos de 12 meses — histórico insuficiente para ciclos completos de renovação"
+        ),
+        "internal": (
+            "Exportar histórico de cobranças do sistema financeiro (Stripe/RecorrePay) e "
+            "importar retroativamente no CRM com contract_start e mrr por conta"
+        ),
+        "external": (
+            "Conectivo estrutura pipeline de importação retroativa do financeiro para o CRM "
+            "em 2–3 dias úteis"
+        ),
+    },
+    "historico_contas": {
+        "root_cause": (
+            "A unidade conta (empresa) não está separada de contato no CRM, ou o histórico "
+            "de upgrades/downgrades não foi registrado — impossível calcular LTV por conta"
+        ),
+        "internal": (
+            "Criar objeto Account no CRM e migrar contatos para a hierarquia Conta > Contato; "
+            "registrar MRR e plano por conta com histórico retroativo"
+        ),
+        "external": (
+            "Conectivo provê mapeamento de campos e script de migração CRM em 3–5 dias úteis"
+        ),
+    },
+    "dados_produto": {
+        "root_cause": (
+            "Dados de uso do produto (login, feature usage, eventos) não estão integrados "
+            "com o CRM — maior fonte de sinal preditivo para churn em SaaS está isolada"
+        ),
+        "internal": (
+            "Configurar webhook ou export diário do Mixpanel/Amplitude/Intercom com "
+            "account_id como chave de junção; importar para o data warehouse do cliente"
+        ),
+        "external": (
+            "Conectivo configura pipeline de integração produto→CRM com account_id "
+            "em 5–7 dias úteis"
+        ),
+    },
+    "mrr_dessincronizado": {
+        "root_cause": (
+            "Processo de atualização de contrato não sincronizado entre CRM e sistema "
+            "financeiro — upgrades e cancelamentos registrados em apenas um dos sistemas"
+        ),
+        "internal": (
+            "Mapear divergências campo a campo; configurar webhook de cobrança no "
+            "Stripe/RecorrePay para atualizar MRR no CRM automaticamente"
+        ),
+        "external": (
+            "Conectivo audita divergências e configura sync automático CRM↔financeiro "
+            "em 3–5 dias úteis"
+        ),
+    },
+    "default": {
+        "root_cause": (
+            "Pré-condição de dados não atendida para esta task — "
+            "ver seção de Sinais de Risco do ICP no relatório de diagnóstico"
+        ),
+        "internal": (
+            "Equipe técnica interna implementa a remediação; "
+            "Conectivo disponibiliza checklist detalhado sob demanda"
+        ),
+        "external": (
+            "Conectivo provê suporte de implementação técnica para esta remediação"
+        ),
+    },
+}
+
+
+def _match_playbook(precondition: str) -> dict[str, str]:
+    p = precondition.lower()
+    if "contrato" in p and ("12" in p or "hist" in p):
+        return _GAP_PLAYBOOK["historico_contratos"]
+    if ("conta" in p or "ltv" in p) and ("12" in p or "hist" in p):
+        return _GAP_PLAYBOOK["historico_contas"]
+    if "produto" in p or "usage" in p or "mixpanel" in p or "amplitude" in p:
+        return _GAP_PLAYBOOK["dados_produto"]
+    if "mrr" in p and ("sincron" in p or "financeiro" in p or "diferente" in p):
+        return _GAP_PLAYBOOK["mrr_dessincronizado"]
+    return _GAP_PLAYBOOK["default"]
+
+
 def _topological_sort(gaps: list[DataGap]) -> list[DataGap]:
     """Assign roadmap_day values respecting upstream_deps order.
 
@@ -65,12 +150,13 @@ def _gaps_from_viability(viability_result: ViabilityResult) -> list[DataGap]:
             continue
         for precondition in task.unmet_preconditions:
             gap_id = f"GAP-{rank:03d}"
+            playbook = _match_playbook(precondition)
             gaps.append(DataGap(
                 gap_id=gap_id,
                 priority_rank=rank,
-                root_cause=precondition,
-                internal_option=f"Equipe interna do cliente implementa correção para: {precondition}",
-                external_option=f"Conectivo provê suporte de implementação para: {precondition}",
+                root_cause=playbook["root_cause"],
+                internal_option=playbook["internal"],
+                external_option=playbook["external"],
                 effort_estimate=task.remediation_effort,
                 upstream_deps=[],
                 downstream_tasks=[task.task_id],

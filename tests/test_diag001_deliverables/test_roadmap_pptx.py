@@ -97,6 +97,66 @@ def test_pptx_slide_titles(tmp_path):
         assert fragment in all_text, f"Expected '{fragment}' in slide text. Got: {all_text[:100]}"
 
 
+def test_gap_root_cause_is_not_just_precondition():
+    """The root_cause field of a DataGap must explain WHY, not just repeat the precondition."""
+    from shared.generators.builders.diag001_models import ViabilityResult
+    from shared.generators.builders.diag001_roadmap import _gaps_from_viability
+
+    viability = ViabilityResult(
+        case_id="dp-test",
+        vertical="b2b-saas",
+        declared_objective="Reduzir churn",
+        has_consultoria_recommendation=False,
+        tasks=[
+            ViabilityEntry(
+                task_id="RETEN-001",
+                task_name="Churn Prediction",
+                status="yellow",
+                unmet_preconditions=["Histórico de contratos >= 12 meses"],
+                remediation_effort="60–90 dias",
+            )
+        ],
+    )
+
+    gaps = _gaps_from_viability(viability)
+    assert len(gaps) == 1
+    gap = gaps[0]
+
+    assert gap.root_cause != "Histórico de contratos >= 12 meses", (
+        "root_cause must not merely repeat the precondition verbatim"
+    )
+    assert "implementa correção para" not in gap.internal_option, (
+        "internal_option must be actionable, not a generic template string"
+    )
+
+
+def test_gap_playbook_mrr_mismatch():
+    """MRR mismatch precondition should map to the mrr_dessincronizado playbook entry."""
+    from shared.generators.builders.diag001_models import ViabilityResult
+    from shared.generators.builders.diag001_roadmap import _gaps_from_viability
+
+    viability = ViabilityResult(
+        case_id="dp-test",
+        vertical="b2b-saas",
+        declared_objective="Análise de LTV",
+        has_consultoria_recommendation=False,
+        tasks=[
+            ViabilityEntry(
+                task_id="EXPAN-001",
+                task_name="LTV Prediction",
+                status="yellow",
+                unmet_preconditions=["MRR no CRM diferente do sistema financeiro"],
+                remediation_effort="15–30 dias",
+            )
+        ],
+    )
+
+    gaps = _gaps_from_viability(viability)
+    assert len(gaps) == 1
+    gap = gaps[0]
+    assert "sincron" in gap.root_cause.lower() or "webhook" in gap.internal_option.lower()
+
+
 def test_pptx_no_gaps_still_5_slides(tmp_path):
     pptx_path = tmp_path / "04_roadmap_empty.pptx"
     roadmap = RoadmapResult(
