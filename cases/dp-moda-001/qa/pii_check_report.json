@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "dpa_confirmed": true,
+  "checked_at": "2026-06-02T11:29:07.378179",
+  "detections": [
+    {
+      "pattern_type": "email",
+      "location": "esp_events.csv::customer_email",
+      "sample": "alvesyan@example.org"
+    },
+    {
+      "pattern_type": "phone",
+      "location": "orders.csv::order_id",
+      "sample": "e6781269-2512-4654-8"
+    },
+    {
+      "pattern_type": "email",
+      "location": "orders.csv::customer_email",
+      "sample": "alvesyan@example.org"
+    }
+  ]
+}

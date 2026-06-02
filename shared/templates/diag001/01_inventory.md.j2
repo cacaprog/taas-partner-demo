@@ -1,0 +1,84 @@
+# Data Inventory Report — {{ engagement.client_label }}
+
+**Gerado em:** {{ engagement.engagement_date }}
+**Preparado por:** {{ engagement.analyst }}
+**Vertical:** {{ config.icp_label }}
+**Objetivo declarado:** {{ engagement.declared_objective }}
+
+---
+
+## 1. Mapa de Fontes de Dados
+
+| Fonte | Tipo | Formato | Linhas estimadas | Histórico (meses) | Frequência de atualização |
+|-------|------|---------|-----------------|-------------------|--------------------------|
+{% for source in sources -%}
+| {{ source.source_name }} | {{ source.system_type }} | {{ source.data_format }} | {{ source.estimated_rows }} | {{ "%.1f"|format(source.history_months) }} | {{ source.update_frequency }} |
+{% endfor %}
+
+---
+
+## 2. Disponibilidade de Campos por Fonte
+
+{% for source in sources %}
+### {{ source.source_name }}
+
+| Campo | Tipo | Preenchimento | Crítico |
+|-------|------|--------------|---------|
+{% for f in source.fields -%}
+| `{{ f.field_name }}` | {{ f.data_type }} | {{ "%.1f"|format(f.fill_rate * 100) }}% | {{ "✅" if f.is_critical else "—" }} |
+{% endfor %}
+
+{% endfor %}
+
+---
+
+## 3. Campos Específicos do ICP — {{ config.icp_label }}
+
+Os campos abaixo são obrigatórios ou relevantes para este perfil de cliente (ICP):
+
+{% for field_label in config.icp_specific_fields -%}
+- {{ field_label }}
+{% endfor %}
+
+---
+
+## 4. Sobreposições e Lacunas entre Fontes
+
+### Sobreposições identificadas
+
+{% if overlaps %}
+| Fonte A | Fonte B | Campo compartilhado |
+|---------|---------|-------------------|
+{% for ov in overlaps -%}
+| {{ ov.source_a }} | {{ ov.source_b }} | `{{ ov.shared_field }}` |
+{% endfor %}
+{% else %}
+Nenhuma sobreposição crítica identificada entre as fontes declaradas.
+{% endif %}
+
+### Lacunas identificadas
+
+{% if gaps %}
+| Fonte | Campo ausente | Impacto |
+|-------|--------------|---------|
+{% for gap in gaps -%}
+| {{ gap.source_name }} | `{{ gap.field_name }}` | {{ gap.impact }} |
+{% endfor %}
+{% else %}
+Nenhuma lacuna crítica identificada nas fontes declaradas.
+{% endif %}
+
+---
+
+## 5. Sinais de Risco ICP
+
+{% for signal in config.risk_signals -%}
+⚠️ {{ signal }}
+
+{% endfor %}
+
+---
+
+*Relatório gerado automaticamente pelo pipeline DIAG-001 da Conectivo.*
+*Todos os dados analisados foram fornecidos pelo cliente em formato de extração estática.*
+*Nenhum sistema de produção foi acessado diretamente.*
