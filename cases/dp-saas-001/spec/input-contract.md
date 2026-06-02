@@ -1,61 +1,27 @@
-# Learning Record — {CASE_ID} / {TASK_ID}
+# Input Contract — dp-saas-001 / AQUIS-001
 
-**Data:** {DATE}
-**Autor:** Cairo Cananéa
-**Case encerrado em:** {CLOSED_DATE}
-
----
-
-## 1. Problemas de Dados Encontrados
-
-### Não antecipados na spec:
-
-- *(nenhum registrado)*
-
-### Já previstos e resolvidos normalmente:
-
-- *(preencher com problemas do injected_issues.json que foram detectados corretamente)*
+**Cliente**: ACME SA
+**Vertical**: B2B SaaS (ARR R$2M–20M)
+**Data**: 2026-06-02
 
 ---
 
-## 2. Performance do Modelo
+## Definição de MQL Atual
 
-| Métrica | Valor obtido | Threshold | Delta |
-|---------|-------------|-----------|-------|
-| AUC-ROC | — | 0.70 | — |
-| Precision@Top20% | — | 0.55 | — |
-| KS Statistic | — | 0.25 | — |
-| Brier Score | — | 0.20 | — |
-| Lift@Decile1 | — | 2.0x | — |
+O cliente define um lead como **MQL (Marketing Qualified Lead)** quando atende **2 ou mais** dos critérios abaixo:
 
----
+- Cargo é um dos: CMO, Head of Growth, VP Sales, CEO, Founder
+- Empresa com 51–500 funcionários
+- Solicitou demo ou está em trial ativo
+- Abriu pelo menos 1 e-mail de nurture na última semana
+- Visitou a página de preços pelo menos 1 vez
 
-## 3. Desvios de Prazo
+**Observação do cliente**: "Sabemos que esse critério é manual e subjetivo. O time de SDR suspeita que leads de inbound_seo convertem muito mais do que leads de cold_outbound, mas ainda não temos dados para confirmar."
 
-| Etapa | Prazo planejado | Prazo real | Causa | Mitigação futura |
-|-------|----------------|------------|-------|-----------------|
-| *(nenhum desvio)* | — | — | — | — |
+## Definição de Conversão
 
----
+Conversão primária: lead se tornou cliente pagante (MRR > 0 no CRM) em até 90 dias.
 
-## 4. Feedback do Cliente (síntese)
+## CRM
 
-**NPS de processo:** {NPS_SCORE}/10
-
-### Pontos positivos:
-- *(a preencher após sessão de feedback)*
-
-### Pontos de melhoria:
-- *(a preencher após sessão de feedback)*
-
-### Ação/decisão gerada pelo cliente:
-- *(a preencher após sessão de feedback)*
-
----
-
-## 5. Atualizações Recomendadas ao Catálogo
-
-- [ ] Input Contract: {RECOMMENDATION_1}
-- [ ] Acceptance Criteria: {RECOMMENDATION_2}
-- [ ] Entregável: {RECOMMENDATION_3}
-- [ ] Runbook: {RECOMMENDATION_4}
+HubSpot. Campos `lifecycle_stage`, `lead_source` e `close_date` estão preenchidos consistentemente desde Janeiro 2025.
