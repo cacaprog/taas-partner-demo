@@ -17,10 +17,11 @@ def _ensure_registry() -> None:
     """Import all content map modules to populate REGISTRY.
 
     This function is called before accessing REGISTRY to ensure all task
-    content maps are loaded and registered. Currently only AQUIS-001 exists;
-    additional content maps (RETEN-001, DIAG-001, etc.) will be added here.
+    content maps are loaded and registered. Add new content map modules here
+    as they are created (DIAG-001, etc.).
     """
     from .builders.content_maps import aquis001_map  # noqa: F401
+    from .builders.content_maps import reten001_map  # noqa: F401
 
 
 class ReportGenerator:

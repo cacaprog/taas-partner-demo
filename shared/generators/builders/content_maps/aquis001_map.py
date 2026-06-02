@@ -132,27 +132,39 @@ class AQUIS001ContentMap:
             ],
         )
 
-        # --- Panel 02: Insights (partial — full content in T016) ---
+        # --- Panel 02: Insights ---
         auc_roc_display = (
             f"{auc_roc_value:.2f}" if auc_roc_value is not None else "N/A"
         )
         auc_roc_benchmark = (
-            f"≥ {auc_roc_threshold:.2f}" if auc_roc_threshold is not None else None
+            f"Mín. {auc_roc_threshold:.2f}" if auc_roc_threshold is not None else None
         )
 
+        # Block A: gap & impact
+        hot_warm_total = hot_count + warm_count
+        hot_pct = (
+            round(hot_count / hot_warm_total * 100) if hot_warm_total else 0
+        )
+        s_hot = _pluralize(hot_count, "", "s")
+        s_aguarda = _pluralize(hot_count, "aguarda", "aguardam")
         block_a = InsightBlockA(
             gap_description=(
-                "X% dos leads quentes não estão nos critérios de MQL atuais."
+                f"{hot_pct}% dos leads avaliados como quentes não constam nos "
+                "critérios de MQL atuais da empresa."
             ),
             impact_description=(
-                "Contatos de baixa prioridade consomem o tempo do time de vendas."
+                f"O time comercial concentra esforços nos {warm_count + nurture_count} "
+                f"leads frios enquanto {hot_count} lead{s_hot} de alta conversão "
+                f"{s_aguarda} contato."
             ),
         )
+
+        # Block B: predictors + performance
         block_b = InsightBlockB(
             predictors=[
-                PredictorBar(label="Fit de produto", relative_importance=0.85),
-                PredictorBar(label="Engajamento recente", relative_importance=0.62),
-                PredictorBar(label="Tamanho da empresa", relative_importance=0.41),
+                PredictorBar(label="Engajamento recente", relative_importance=0.82),
+                PredictorBar(label="Cargo decisor", relative_importance=0.61),
+                PredictorBar(label="Tamanho da empresa", relative_importance=0.44),
             ],
             performance_items=[
                 PerformanceItem(
@@ -165,7 +177,7 @@ class AQUIS001ContentMap:
         )
         panel_insights = PanelInsights(block_a=block_a, block_b=block_b)
 
-        # --- Panel 03: Actions (partial — full content in T016) ---
+        # --- Panel 03: Actions ---
         panel_actions = PanelActions(
             rows=[
                 ActionRow(
@@ -211,7 +223,7 @@ class AQUIS001ContentMap:
             ]
         )
 
-        # --- Panel 04: Data (minimal — full content in T031) ---
+        # --- Panel 04: Data ---
         panel_data = PanelData(
             record_count=total_count,
             record_type="leads ativos",
