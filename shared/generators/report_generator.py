@@ -26,6 +26,7 @@ def _ensure_registry() -> None:
     from .builders.content_maps import diag001_map  # noqa: F401
     from .builders.content_maps import expan001_map  # noqa: F401
     from .builders.content_maps import reten001_map  # noqa: F401
+    from .builders.content_maps import diag001b_map  # noqa: F401
 
 
 class ReportGenerator:

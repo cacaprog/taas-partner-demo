@@ -71,7 +71,8 @@ class RETEN001ContentMap:
             reader = csv.DictReader(f)
             for row in reader:
                 seg = row["risk_segment"]
-                mrr = float(row["mrr"])
+                mrr_raw = row.get("mrr", "")
+                mrr = float(mrr_raw) if mrr_raw else 0.0
                 days_str = row.get("days_until_renewal", "")
                 days: float | None = float(days_str) if days_str else None
 
