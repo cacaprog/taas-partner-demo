@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .builders.icp_adapter import IcpAdapter
 from .errors import InputValidationError
 from .report_models import ReportContext
 from .template_engine import get_report_template
@@ -71,7 +72,8 @@ class ReportGenerator:
                 missing_file=self.task_id,
             )
 
-        return REGISTRY[self.task_id].build(self.case_id)
+        raw_context = REGISTRY[self.task_id].build(self.case_id)
+        return IcpAdapter().apply(raw_context, raw_context["icp"])
 
     def render_html(self, context: ReportContext) -> str:
         """Render Jinja2 template with ReportContext.

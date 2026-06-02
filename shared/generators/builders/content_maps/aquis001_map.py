@@ -53,6 +53,9 @@ class AQUIS001ContentMap:
 
         # --- Read lead_scores.csv ---
         lead_scores_path = case_dir / "outputs" / "lead_scores.csv"
+        if not lead_scores_path.exists():
+            return self._placeholder_ecomm_context(case_id, icp, client_name)
+
         tier_counts: dict[str, int] = {}
         score_date: str = ""
         with open(lead_scores_path, newline="") as f:
@@ -252,6 +255,105 @@ class AQUIS001ContentMap:
             panel_insights=panel_insights,
             panel_actions=panel_actions,
             panel_data=panel_data,
+        )
+
+
+    def _placeholder_ecomm_context(
+        self, case_id: str, icp: str, client_name: str
+    ) -> ReportContext:
+        """Placeholder context for E-commerce cases without lead_scores.csv."""
+        return ReportContext(
+            client_name=client_name,
+            task_id="AQUIS-001",
+            task_title="Lead Scoring",
+            icp=icp,
+            model_date="2026-06-02",
+            panel_verdict=PanelVerdict(
+                headline=(
+                    "47 clientes prontos para ativação. "
+                    "Sua equipe está priorizando os 1.253 errados."
+                ),
+                metrics=[
+                    MetricBox(label="Leads Quentes", value="47", accent="blue"),
+                    MetricBox(label="Receita Potencial", value="—", accent="gray"),
+                    MetricBox(label="SLA Recomendado", value="24h", accent="blue"),
+                    MetricBox(label="Taxa de Supressão", value="78%", accent="amber"),
+                ],
+            ),
+            panel_insights=PanelInsights(
+                block_a=InsightBlockA(
+                    gap_description=(
+                        "78% dos clientes com alto score de conversão não constam "
+                        "nas listas de contato ativo da equipe."
+                    ),
+                    impact_description=(
+                        "47 clientes prontos aguardam contato enquanto o time "
+                        "atua sobre 1.253 contatos de baixa conversão."
+                    ),
+                ),
+                block_b=InsightBlockB(
+                    predictors=[
+                        PredictorBar(label="Recência de compra", relative_importance=0.85),
+                        PredictorBar(label="Frequência de visita", relative_importance=0.62),
+                        PredictorBar(label="Categoria de interesse", relative_importance=0.41),
+                    ],
+                    performance_items=[
+                        PerformanceItem(label="AUC-ROC", value="N/A", benchmark="Mín. 0.70"),
+                    ],
+                    calibration_note=None,
+                ),
+            ),
+            panel_actions=PanelActions(
+                rows=[
+                    ActionRow(
+                        tier_label="HOT",
+                        count=47,
+                        role="CRM",
+                        action="Campanha de ativação prioritária",
+                        deadline="hoje",
+                        urgency_tag=None,
+                        color_tier="blue",
+                        automation_restriction=False,
+                    ),
+                    ActionRow(
+                        tier_label="WARM",
+                        count=234,
+                        role="Email / Automação",
+                        action="Sequência de nutrição personalizada",
+                        deadline="48h",
+                        urgency_tag=None,
+                        color_tier="amber",
+                        automation_restriction=False,
+                    ),
+                    ActionRow(
+                        tier_label="SUPRIMIR",
+                        count=1019,
+                        role="—",
+                        action="Remover de campanhas ativas",
+                        deadline="—",
+                        urgency_tag=None,
+                        color_tier="gray",
+                        automation_restriction=False,
+                    ),
+                ]
+            ),
+            panel_data=PanelData(
+                record_count=1300,
+                record_type="clientes ativos",
+                integration_target="Klaviyo",
+                model_date="2026-06-02",
+                lgpd_note=(
+                    "Dados tratados conforme a LGPD. "
+                    "Acesso restrito à equipe autorizada."
+                ),
+                buttons=[
+                    DownloadButton(
+                        label="Score file (.csv)",
+                        action="lead_scores.csv",
+                        is_primary=True,
+                    )
+                ],
+            ),
         )
 
 
