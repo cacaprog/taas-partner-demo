@@ -1,0 +1,8 @@
+{# Reusable component macros for the universal output report template #}
+
+{% macro metric_box(label, value, accent) %}
+<div class="metric-box">
+  <div class="metric-label">{{ label }}</div>
+  <div class="metric-value metric-value--{{ accent }}">{{ value }}</div>
+</div>
+{% endmacro %}

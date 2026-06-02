@@ -1,0 +1,36 @@
+{# Panel macros for the universal output report template #}
+
+{% from 'macros/components.html.j2' import metric_box %}
+
+{% macro panel_verdict(panel) %}
+<section id="panel-verdict" class="report-panel">
+  <div class="panel-label">01 · Verdict</div>
+  <div class="panel-headline">{{ panel.headline }}</div>
+  <div class="metric-strip">
+    {% for metric in panel.metrics %}
+    {{ metric_box(metric.label, metric.value, metric.accent) }}
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro panel_insights(panel) %}
+<section id="panel-insights" class="report-panel">
+  <div class="panel-label">02 · Insights</div>
+  {# TODO: implement in T012 #}
+</section>
+{% endmacro %}
+
+{% macro panel_actions(panel) %}
+<section id="panel-actions" class="report-panel">
+  <div class="panel-label">03 · Actions</div>
+  {# TODO: implement in T015 #}
+</section>
+{% endmacro %}
+
+{% macro panel_data(panel) %}
+<section id="panel-data" class="report-panel">
+  <div class="panel-label">04 · Data</div>
+  {# TODO: implement in T018 #}
+</section>
+{% endmacro %}
