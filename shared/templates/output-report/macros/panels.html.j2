@@ -1,6 +1,6 @@
 {# Panel macros for the universal output report template #}
 
-{% from 'macros/components.html.j2' import metric_box %}
+{% from 'macros/components.html.j2' import metric_box, predictor_bar, action_row %}
 
 {% macro panel_verdict(panel) %}
 <section id="panel-verdict" class="report-panel">
@@ -17,14 +17,54 @@
 {% macro panel_insights(panel) %}
 <section id="panel-insights" class="report-panel">
   <div class="panel-label">02 · Insights</div>
-  {# TODO: implement in T012 #}
+
+  {# Block A — Business gap (above the divider) #}
+  <div class="insight-block-a">
+    <div class="insight-gap">{{ panel.block_a.gap_description }}</div>
+    <div class="insight-impact">{{ panel.block_a.impact_description }}</div>
+  </div>
+
+  <hr class="insight-divider">
+
+  {# Block B — Analytical evidence (below the divider) #}
+  <div class="insight-block-b">
+    {% if panel.block_b.predictors %}
+    <div class="predictors-section">
+      <div class="insight-section-label">Principais sinais</div>
+      {% for bar in panel.block_b.predictors %}
+        {{ predictor_bar(bar) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if panel.block_b.performance_items %}
+    <div class="performance-section">
+      <div class="insight-section-label">Desempenho do modelo</div>
+      {% for item in panel.block_b.performance_items %}
+      <div class="performance-item">
+        <span class="perf-label">{{ item.label }}</span>
+        <span class="perf-value">{{ item.value }}</span>
+        {% if item.benchmark %}<span class="perf-benchmark">{{ item.benchmark }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if panel.block_b.calibration_note %}
+    <div class="calibration-note">{{ panel.block_b.calibration_note }}</div>
+    {% endif %}
+  </div>
 </section>
 {% endmacro %}
 
 {% macro panel_actions(panel) %}
 <section id="panel-actions" class="report-panel">
   <div class="panel-label">03 · Actions</div>
-  {# TODO: implement in T015 #}
+  <div class="action-rows">
+    {% for row in panel.rows | list %}
+    {{ action_row(row) }}
+    {% endfor %}
+  </div>
 </section>
 {% endmacro %}
 

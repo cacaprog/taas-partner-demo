@@ -6,3 +6,29 @@
   <div class="metric-value metric-value--{{ accent }}">{{ value }}</div>
 </div>
 {% endmacro %}
+
+{% macro predictor_bar(bar) %}
+<div class="predictor-bar-row">
+  <div class="predictor-bar-label">{{ bar.label }}</div>
+  <div class="predictor-bar-track">
+    <div class="predictor-bar-fill" style="width: {{ (bar.relative_importance * 100) | round(1) }}%"></div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro action_row(row) %}
+<div class="action-row action-row--{{ row.color_tier }}">
+  <div class="action-row-tier">
+    {{ row.tier_label }}{% if row.count is not none %} · {{ row.count }}{% endif %}
+  </div>
+  <div class="action-row-body">
+    {{ row.role }} · {{ row.action }} · {{ row.deadline }}
+  </div>
+  {% if row.urgency_tag %}
+  <span class="action-row-tag">{{ row.urgency_tag }}</span>
+  {% endif %}
+  {% if row.automation_restriction %}
+  <div class="action-row-restriction">contato humano apenas — sem automação</div>
+  {% endif %}
+</div>
+{% endmacro %}
