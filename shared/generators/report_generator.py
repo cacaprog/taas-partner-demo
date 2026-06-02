@@ -21,6 +21,9 @@ def _ensure_registry() -> None:
     as they are created (DIAG-001, etc.).
     """
     from .builders.content_maps import aquis001_map  # noqa: F401
+    from .builders.content_maps import aquis002_map  # noqa: F401
+    from .builders.content_maps import diag001_map  # noqa: F401
+    from .builders.content_maps import expan001_map  # noqa: F401
     from .builders.content_maps import reten001_map  # noqa: F401
 
 

@@ -71,6 +71,21 @@
 {% macro panel_data(panel) %}
 <section id="panel-data" class="report-panel">
   <div class="panel-label">04 · Data</div>
-  {# TODO: implement in T018 #}
+  <div class="panel-data-meta">
+    {{ panel.record_count | int }} {{ panel.record_type }} ·
+    {{ panel.integration_target }} ·
+    Modelo atualizado {{ panel.model_date }}
+  </div>
+  <div class="panel-data-lgpd">{{ panel.lgpd_note }}</div>
+  <div class="panel-data-buttons">
+    {% set visible_buttons = panel.buttons[:4] %}
+    {% for btn in visible_buttons %}
+    <a class="download-btn {% if btn.is_primary %}download-btn--primary{% else %}download-btn--secondary{% endif %}"
+       href="{{ btn.action }}">{{ btn.label }}</a>
+    {% endfor %}
+    {% if panel.buttons | length > 4 %}
+    <a class="download-btn-overflow" href="#">Ver todos os entregáveis</a>
+    {% endif %}
+  </div>
 </section>
 {% endmacro %}
