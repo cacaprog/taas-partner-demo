@@ -131,6 +131,7 @@ def build(
     gate1: dict,
     pii_report: PiiCheckReport,
     source_names: list[str] | None = None,
+    per_source_metrics: dict[str, dict] | None = None,
 ) -> ScorecardResult:
     """Build Entregável 2 (PDF scorecard + scorecard_full.json).
 
@@ -149,7 +150,8 @@ def build(
     source_results: list[ScorecardSourceResult] = []
 
     for sname in source_names:
-        dims = _derive_dimensions(sname, quality_report, gate1, pii_report, weights)
+        src_qr = {**quality_report, **(per_source_metrics or {}).get(sname, {})}
+        dims = _derive_dimensions(sname, src_qr, gate1, pii_report, weights)
         comp = _composite(dims)
         source_results.append(
             ScorecardSourceResult(

@@ -118,6 +118,54 @@ def test_status_blocked_below_65():
     assert _status(0) == "blocked"
 
 
+def test_per_source_metrics_produce_different_scores():
+    """Different per-source fill rates must yield different composite scores."""
+    engagement = _make_engagement()
+    pii = _clean_pii()
+
+    per_source = {
+        "accounts.csv":      {"customer_id_fill_rate": 0.95, "history_months": 24.0},
+        "product_usage.csv": {"customer_id_fill_rate": 0.60, "history_months": 12.0},
+        "leads.csv":         {"customer_id_fill_rate": 0.78, "history_months": 18.0},
+    }
+
+    scores = {}
+    for source_name, src_metrics in per_source.items():
+        merged = {**_QUALITY_REPORT, **src_metrics}
+        dims = _derive_dimensions(source_name, merged, _GATE1, pii, engagement.dimension_weights)
+        scores[source_name] = _composite(dims)
+
+    assert scores["accounts.csv"] != scores["product_usage.csv"], (
+        "accounts.csv and product_usage.csv should have different composite scores "
+        "when they have different fill rates and history"
+    )
+
+
+def test_build_scorecard_with_per_source_metrics(tmp_path, monkeypatch):
+    """When per_source_metrics is passed, each source uses its own metrics."""
+    monkeypatch.chdir(tmp_path)
+    case_id = "dp-per-source-test"
+    (tmp_path / "cases" / case_id / "outputs" / "diag001").mkdir(parents=True)
+    (tmp_path / "cases" / case_id / "data" / "raw").mkdir(parents=True)
+
+    from shared.generators.builders.diag001_scorecard_pdf import build
+    engagement = _make_engagement(case_id=case_id)
+    config = get_config("ecommerce-pet")
+
+    per_source = {
+        "orders.csv":        {"customer_id_fill_rate": 0.95, "history_months": 30.0},
+        "esp_events.csv":    {"channel_source_fill_rate": 0.55, "history_months": 10.0},
+        "subscriptions.csv": {"customer_id_fill_rate": 0.70, "history_months": 18.0},
+    }
+    result = build(case_id, config, engagement, _QUALITY_REPORT, _GATE1, _clean_pii(),
+                   per_source_metrics=per_source)
+
+    composites = {sr.source_name: sr.composite_score for sr in result.sources}
+    assert composites["orders.csv"] != composites["esp_events.csv"], (
+        "orders.csv and esp_events.csv should differ when per_source_metrics provides different inputs"
+    )
+
+
 def test_scorecard_full_json_schema(tmp_path, monkeypatch):
     import os
     monkeypatch.chdir(tmp_path)

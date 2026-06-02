@@ -97,7 +97,11 @@ def run(
     build_inventory(case_id, config, engagement, sources)
 
     print(f"[{case_id}] Building Entregável 2 — Data Quality Scorecard...")
-    scorecard_result = build_scorecard(case_id, config, engagement, quality_report, gate1_report, pii_report)
+    per_source_metrics = _compute_per_source_metrics(raw_dir, vertical)
+    scorecard_result = build_scorecard(
+        case_id, config, engagement, quality_report, gate1_report, pii_report,
+        per_source_metrics=per_source_metrics,
+    )
     xlsx_path = out_dir / "02_scorecard.xlsx"
     build_scorecard_xlsx(scorecard_result, xlsx_path)
 
@@ -147,6 +151,71 @@ def run(
 
     _print_summary(case_id, manifest)
     return manifest
+
+
+def _compute_per_source_metrics(raw_dir: Path, vertical: str) -> dict[str, dict]:
+    """Compute fill rates and history length per raw CSV file.
+
+    Returns a dict mapping source filename to its own quality metrics dict,
+    suitable for merging into quality_report before calling build_scorecard.
+    """
+    import pandas as pd
+
+    if "ecommerce" in vertical:
+        source_files = ["orders.csv", "esp_events.csv", "subscriptions.csv"]
+        id_col_map = {
+            "orders.csv":        "customer_id",
+            "esp_events.csv":    "channel_source",
+            "subscriptions.csv": "customer_id",
+        }
+        fill_key_map = {
+            "orders.csv":        "customer_id_fill_rate",
+            "esp_events.csv":    "channel_source_fill_rate",
+            "subscriptions.csv": "customer_id_fill_rate",
+        }
+    else:
+        source_files = ["accounts.csv", "product_usage.csv", "leads.csv"]
+        id_col_map = {
+            "accounts.csv":      "account_id",
+            "product_usage.csv": "account_id",
+            "leads.csv":         "lead_id",
+        }
+        fill_key_map = {
+            "accounts.csv":      "customer_id_fill_rate",
+            "product_usage.csv": "channel_source_fill_rate",
+            "leads.csv":         "channel_source_fill_rate",
+        }
+
+    result: dict[str, dict] = {}
+    for fname in source_files:
+        fpath = raw_dir / fname
+        if not fpath.exists():
+            result[fname] = {}
+            continue
+        try:
+            df = pd.read_csv(fpath, nrows=5000)
+            id_col = id_col_map.get(fname, "")
+            fill_rate = float(df[id_col].notna().mean()) if id_col in df.columns else 0.80
+
+            date_cols = [c for c in df.columns if "date" in c.lower() or "created" in c.lower()]
+            history_months = 18.0
+            if date_cols:
+                try:
+                    dates = pd.to_datetime(df[date_cols[0]], errors="coerce").dropna()
+                    if len(dates) > 0:
+                        span_days = (dates.max() - dates.min()).days
+                        history_months = round(span_days / 30.4, 1)
+                except Exception:
+                    pass
+
+            result[fname] = {
+                fill_key_map.get(fname, "customer_id_fill_rate"): round(fill_rate, 4),
+                "history_months": history_months,
+            }
+        except Exception:
+            result[fname] = {}
+
+    return result
 
 
 def _build_sources_from_quality(case_id: str, vertical: str, qr: dict) -> list[DataSource]:
