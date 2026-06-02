@@ -87,6 +87,58 @@ class ReportGenerator:
         tmpl = get_report_template("report.html.j2")
         return tmpl.render(**context)
 
+    def render_pdf(self, html: str, output_path: "Path") -> "Path":
+        """Convert rendered HTML to PDF via WeasyPrint.
+
+        Raises:
+            OutputValidationError: If WeasyPrint fails to produce the PDF.
+        """
+        try:
+            import weasyprint
+            weasyprint.HTML(string=html).write_pdf(str(output_path))
+        except Exception as exc:
+            raise OutputValidationError(
+                f"WeasyPrint failed to render PDF: {exc}", violations=[str(exc)]
+            ) from exc
+        return output_path
+
+    def write(self, html: str, output_suffix: str | None = None) -> "Path":
+        """Validate and write rendered HTML (and PDF) to the output directory.
+
+        Runs smoke_test first; raises OutputValidationError on any violation.
+
+        Args:
+            html: Rendered HTML string.
+            output_suffix: Optional filename suffix (default: task_id).
+
+        Returns:
+            Path to the written HTML file.
+        """
+        from .errors import OutputValidationError as OVE
+
+        violations = self.smoke_test(html)
+        if violations:
+            raise OVE(
+                f"Report smoke test failed with {len(violations)} violation(s)",
+                violations=violations,
+            )
+
+        suffix = output_suffix or self.task_id
+        self._output_dir.mkdir(parents=True, exist_ok=True)
+
+        html_path = self._output_dir / f"report_{suffix}.html"
+        html_path.write_text(html, encoding="utf-8")
+        print(f"Report HTML written → {html_path}")
+
+        pdf_path = self._output_dir / f"report_{suffix}.pdf"
+        try:
+            self.render_pdf(html, pdf_path)
+            print(f"Report PDF written → {pdf_path}")
+        except Exception as exc:  # WeasyPrint can fail in CI without system libs
+            print(f"[WARN] PDF render skipped: {exc}")
+
+        return html_path
+
     def smoke_test(self, html: str) -> list[str]:
         """Return violation strings. Empty list = smoke test passed.
 
@@ -121,3 +173,61 @@ class ReportGenerator:
             violations.append(f"Action row count must be ≤4, got {action_rows}")
 
         return violations
+
+
+# ── CLI entry point ───────────────────────────────────────────────────────────
+
+def main() -> None:
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(
+        description="Generate client-facing task report (HTML + PDF)"
+    )
+    parser.add_argument(
+        "--case-id", required=True,
+        choices=["dp-pet-001", "dp-moda-001", "dp-saas-001"],
+    )
+    parser.add_argument(
+        "--task-id", required=True,
+        help="Catalog task ID (e.g. AQUIS-001, RETEN-001, DIAG-001)",
+    )
+    parser.add_argument("--output-dir", default=None, help="Override output directory")
+    parser.add_argument(
+        "--dry-run", action="store_true",
+        help="Render and validate without writing files",
+    )
+    args = parser.parse_args()
+
+    gen = ReportGenerator(
+        case_id=args.case_id,
+        task_id=args.task_id,
+        output_dir=args.output_dir,
+    )
+
+    try:
+        ctx = gen.build_context()
+    except InputValidationError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    html = gen.render_html(ctx)
+    violations = gen.smoke_test(html)
+
+    if violations:
+        print("[ERROR] Smoke test failed:", file=sys.stderr)
+        for v in violations:
+            print(f"  · {v}", file=sys.stderr)
+        sys.exit(3)
+
+    if args.dry_run:
+        print(
+            f"[DRY RUN] Report rendered OK ({len(html.encode())//1024}KB) — no file written"
+        )
+        return
+
+    gen.write(html)
+
+
+if __name__ == "__main__":
+    main()

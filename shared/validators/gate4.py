@@ -71,6 +71,27 @@ def check_report_sections(report_path: str, required_sections: list[str]) -> dic
     }
 
 
+def check_report_smoke(case_id: str, task_id: str) -> dict:
+    """Run ReportGenerator smoke test for a task; returns check dict."""
+    try:
+        from shared.generators.report_generator import ReportGenerator
+        gen = ReportGenerator(case_id, task_id)
+        ctx = gen.build_context()
+        html = gen.render_html(ctx)
+        violations = gen.smoke_test(html)
+        return {
+            "name": f"report_smoke_{task_id}",
+            "passed": len(violations) == 0,
+            "violations": violations,
+        }
+    except Exception as exc:
+        return {
+            "name": f"report_smoke_{task_id}",
+            "passed": False,
+            "error": str(exc),
+        }
+
+
 def check_dashboard_smoke(dashboard_path: str) -> dict:
     path = Path(dashboard_path)
     if not path.exists():
@@ -118,6 +139,11 @@ def run_gate4(case_id: str, task_id: str) -> dict:
     dashboard = outputs_dir / "dashboard_churn.html"
     if dashboard.exists():
         checks.append(check_dashboard_smoke(str(dashboard)))
+
+    # Report template smoke test — run for the given task_id
+    from shared.generators.builders.content_maps import get_registered_tasks
+    if task_id in get_registered_tasks():
+        checks.append(check_report_smoke(case_id, task_id))
 
     blocking = [c for c in checks if not c.get("passed", True)]
     status = "PASSED" if not blocking else "BLOCKED"
