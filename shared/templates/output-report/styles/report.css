@@ -46,6 +46,36 @@ body {
   background: var(--page-bg);
   min-height: 100vh;
   padding: 32px 24px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.report-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 4px 20px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.report-client-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-right: auto;
+}
+
+.report-task-id {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.report-model-date {
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 /* ── Panel card (white surface) ──────────────────────────────────────────── */
@@ -308,6 +338,10 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-label);
+  margin-bottom: 8px;
+}
+
+.predictors-section {
   margin-bottom: 8px;
 }
 
