@@ -132,19 +132,25 @@ def run(
         gate1_status=gate1_status,
     )
 
+    def _diag_artifact(role: str, path: Path | None) -> dict | None:
+        if path is None or not path.exists():
+            return None
+        return {"role": role, "path": str(path.relative_to(case_root)), "size_bytes": path.stat().st_size}
+
     manifest_data = {
         "case_id": case_id,
+        "task_id": "DIAG-001",
+        "schema_version": "1.0",
         "generated_at": manifest.generated_at,
-        "pii_check_passed": manifest.pii_check_passed,
-        "gate1_status": manifest.gate1_status,
-        "files": {
-            "01_inventory_report.pdf": str(manifest.deliverable_01_pdf) if manifest.deliverable_01_pdf else None,
-            "02_scorecard.pdf": str(manifest.deliverable_02_pdf) if manifest.deliverable_02_pdf else None,
-            "02_scorecard.xlsx": str(manifest.deliverable_02_xlsx) if manifest.deliverable_02_xlsx else None,
-            "04_roadmap.pptx": str(manifest.deliverable_04_pptx) if manifest.deliverable_04_pptx else None,
-            "05_handoff_brief.pdf": str(manifest.deliverable_05_brief_pdf) if manifest.deliverable_05_brief_pdf else None,
-            "diag001_master.pdf": str(manifest.master_pdf) if manifest.master_pdf else None,
-        },
+        "gate_status": {"gate1": gate1_status, "gate4": "N/A"},
+        "artifacts": [a for a in [
+            _diag_artifact("inventory_report_pdf", out_dir / "01_inventory_report.pdf"),
+            _diag_artifact("scorecard_pdf", out_dir / "02_scorecard.pdf"),
+            _diag_artifact("scorecard_xlsx", out_dir / "02_scorecard.xlsx"),
+            _diag_artifact("roadmap_pptx", out_dir / "04_roadmap.pptx"),
+            _diag_artifact("handoff_brief_pdf", out_dir / "05_handoff_brief.pdf"),
+            _diag_artifact("master_pdf", out_dir / "diag001_master.pdf"),
+        ] if a is not None],
     }
     with open(out_dir / "manifest.json", "w", encoding="utf-8") as f:
         json.dump(manifest_data, f, indent=2, ensure_ascii=False)

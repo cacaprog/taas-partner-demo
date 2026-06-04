@@ -1,17 +1,17 @@
 {
   "case_id": "dp-pet-001",
   "task_id": "DIAG-001",
-  "generated_at": "2026-05-29T14:36:53.266291",
+  "generated_at": "2026-06-04T19:25:20.834305",
   "gate1_status": "PASSED_WITH_WARNINGS",
   "quality_metrics": {
     "vertical": "ecommerce-pet",
-    "computed_at": "2026-05-29T14:36:53.265214",
-    "customer_id_fill_rate": 0.722,
-    "channel_source_fill_rate": 0.783,
+    "computed_at": "2026-06-04T19:25:20.799781",
+    "customer_id_fill_rate": 0.718,
+    "channel_source_fill_rate": 0.776,
     "history_months": 30.4,
     "gmv_positive_rate": 1.0,
-    "avg_order_value": 184.98,
-    "total_rows": 39255,
+    "avg_order_value": 184.88,
+    "total_rows": 38783,
     "gate1_status": "PASSED_WITH_WARNINGS"
   },
   "decision": "APPROVED_WITH_CAVEATS"

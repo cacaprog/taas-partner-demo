@@ -123,15 +123,15 @@ def run(
         json.dump(
             {
                 "case_id": manifest.case_id,
-                "icp": manifest.icp,
+                "task_id": "AQUIS-001",
+                "schema_version": "1.0",
                 "generated_at": manifest.generated_at,
-                "entries": [
+                "gate_status": {"gate3": "N/A", "gate4": "N/A"},
+                "artifacts": [
                     {
-                        "path": e.path,
+                        "role": Path(e.path).stem,
+                        "path": str(Path(e.path).relative_to(Path("cases") / case_id)),
                         "size_bytes": e.size_bytes,
-                        "pii_clean": e.pii_clean,
-                        "page_count": e.page_count,
-                        "gate_pass": e.gate_pass,
                     }
                     for e in manifest.entries
                 ],

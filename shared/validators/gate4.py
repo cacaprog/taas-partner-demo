@@ -145,6 +145,16 @@ def run_gate4(case_id: str, task_id: str) -> dict:
     if task_id in get_registered_tasks():
         checks.append(check_report_smoke(case_id, task_id))
 
+    # Catalog validation — verifies declared artifacts exist
+    from shared.validators.validate_catalog import validate_catalog
+    catalog_result = validate_catalog(case_id, task_id)
+    checks.append({
+        "name": "catalog_validation",
+        "passed": catalog_result["status"] != "BLOCKED",
+        "status": catalog_result["status"],
+        "findings": catalog_result["findings"],
+    })
+
     blocking = [c for c in checks if not c.get("passed", True)]
     status = "PASSED" if not blocking else "BLOCKED"
 

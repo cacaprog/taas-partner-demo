@@ -1,23 +1,23 @@
 # Win-Back Playbook — dp-saas-001 / RETEN-001
 
-**Gerado em:** 2026-05-28
+**Gerado em:** 2026-06-04
 **Modelo:** reten-001-saas-v1
-**Score date:** 2026-05-28
+**Score date:** 2026-06-04
 
 ---
 
 ## Visão Geral
 
-Análise de 280 clientes ativos. Segmento crítico: 21.8% da base. Modelo: reten-001-saas-v1.
+Análise de 280 clientes ativos. Segmento crítico: 23.2% da base. Modelo: reten-001-saas-v1.
 
 Distribuição de risco da base:
 
 | Segmento | % da base | % da receita em risco |
 |----------|-----------|----------------------|
-| Critical | 21.8% | — |
+| Critical | 23.2% | — |
 | High     | 0.0%     | —     |
 | Medium   | 0.0%   | —   |
-| Low      | 78.2%      | —      |
+| Low      | 76.8%      | —      |
 
 ---
 

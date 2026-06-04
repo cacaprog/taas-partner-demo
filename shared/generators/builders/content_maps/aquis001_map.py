@@ -6,12 +6,9 @@ ReportContext ready for template rendering.
 
 from __future__ import annotations
 
-import csv
-import json
-from pathlib import Path
-
 from shared.generators.builders.content_maps import REGISTRY, TaskContentMap
 from shared.generators.readers.cases_reader import get_case
+from shared.generators.readers.qa_readers import read_gate3_report, read_lead_scores_raw
 from shared.generators.report_models import (
     ActionRow,
     DownloadButton,
@@ -26,9 +23,6 @@ from shared.generators.report_models import (
     PredictorBar,
     ReportContext,
 )
-
-# Base path for cases directory
-_CASES_DIR = Path(__file__).parents[4] / "cases"
 
 
 def _pluralize(count: int, singular: str = "", plural: str = "s") -> str:
@@ -49,22 +43,18 @@ class AQUIS001ContentMap:
         icp: str = "b2b_saas" if "saas" in vertical else "ecommerce"
         client_name: str = case.get("client_slug", case_id)
 
-        case_dir = _CASES_DIR / case_id
-
         # --- Read lead_scores.csv ---
-        lead_scores_path = case_dir / "outputs" / "lead_scores.csv"
-        if not lead_scores_path.exists():
+        rows = read_lead_scores_raw(case_id)
+        if not rows:
             return self._placeholder_ecomm_context(case_id, icp, client_name)
 
         tier_counts: dict[str, int] = {}
         score_date: str = ""
-        with open(lead_scores_path, newline="") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                tier = row["priority_tier"]
-                tier_counts[tier] = tier_counts.get(tier, 0) + 1
-                if not score_date:
-                    score_date = row.get("score_date", "")
+        for row in rows:
+            tier = row["priority_tier"]
+            tier_counts[tier] = tier_counts.get(tier, 0) + 1
+            if not score_date:
+                score_date = row.get("score_date", "")
 
         hot_count = tier_counts.get("hot", 0)
         warm_count = tier_counts.get("warm", 0)
@@ -75,13 +65,11 @@ class AQUIS001ContentMap:
         suppress_pct = (suppress_count / total_count * 100) if total_count else 0.0
 
         # --- Read gate3_report.json ---
-        gate3_path = case_dir / "qa" / "gate3_report.json"
         gate3_status = "BLOCKED"
         auc_roc_value: float | None = None
         auc_roc_threshold: float | None = None
-        if gate3_path.exists():
-            with open(gate3_path) as f:
-                gate3 = json.load(f)
+        gate3 = read_gate3_report(case_id)
+        if gate3 is not None:
             gate3_status = gate3.get("status", "BLOCKED")
             for check in gate3.get("checks", []):
                 if check.get("name") == "auc_roc":
@@ -101,37 +89,17 @@ class AQUIS001ContentMap:
 
         mrr_metric: MetricBox
         if gate3_passed:
-            mrr_metric = MetricBox(
-                label="MRR Potencial",
-                value="—",
-                accent="blue",
-            )
+            mrr_metric = MetricBox(label="MRR Potencial", value="—", accent="blue")
         else:
-            mrr_metric = MetricBox(
-                label="MRR Potencial",
-                value="—",
-                accent="gray",
-            )
+            mrr_metric = MetricBox(label="MRR Potencial", value="—", accent="gray")
 
         panel_verdict = PanelVerdict(
             headline=headline,
             metrics=[
-                MetricBox(
-                    label="Leads Quentes",
-                    value=str(hot_count),
-                    accent="blue",
-                ),
+                MetricBox(label="Leads Quentes", value=str(hot_count), accent="blue"),
                 mrr_metric,
-                MetricBox(
-                    label="SLA Recomendado",
-                    value="4h",
-                    accent="blue",
-                ),
-                MetricBox(
-                    label="Taxa de Supressão",
-                    value=f"{suppress_pct:.0f}%",
-                    accent="amber",
-                ),
+                MetricBox(label="SLA Recomendado", value="4h", accent="blue"),
+                MetricBox(label="Taxa de Supressão", value=f"{suppress_pct:.0f}%", accent="amber"),
             ],
         )
 
@@ -143,7 +111,6 @@ class AQUIS001ContentMap:
             f"Mín. {auc_roc_threshold:.2f}" if auc_roc_threshold is not None else None
         )
 
-        # Block A: gap & impact
         hot_warm_total = hot_count + warm_count
         hot_pct = (
             round(hot_count / hot_warm_total * 100) if hot_warm_total else 0
@@ -162,7 +129,6 @@ class AQUIS001ContentMap:
             ),
         )
 
-        # Block B: predictors + performance
         block_b = InsightBlockB(
             predictors=[
                 PredictorBar(label="Engajamento recente", relative_importance=0.82),

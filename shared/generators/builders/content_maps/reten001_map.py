@@ -6,12 +6,9 @@ ReportContext ready for template rendering.
 
 from __future__ import annotations
 
-import csv
-import json
-from pathlib import Path
-
 from shared.generators.builders.content_maps import REGISTRY, TaskContentMap
 from shared.generators.readers.cases_reader import get_case
+from shared.generators.readers.qa_readers import read_churn_scores_raw, read_gate3_report
 from shared.generators.report_models import (
     ActionRow,
     DownloadButton,
@@ -27,9 +24,6 @@ from shared.generators.report_models import (
     ReportContext,
 )
 
-# Base path for cases directory
-_CASES_DIR = Path(__file__).parents[4] / "cases"
-
 
 def _pluralize(count: int, singular: str = "", plural: str = "s") -> str:
     """Return singular suffix when count == 1, plural otherwise."""
@@ -38,9 +32,6 @@ def _pluralize(count: int, singular: str = "", plural: str = "s") -> str:
 
 def _format_brl(value: float) -> str:
     """Format a float as BRL currency string with thousands separator."""
-    # Python's default locale-agnostic formatting: use comma as thousands sep
-    # and period as decimal sep, then swap for pt-BR convention is handled
-    # by the Jinja template — here we emit the numeric string only.
     formatted = f"{value:,.0f}"
     return formatted
 
@@ -58,32 +49,27 @@ class RETEN001ContentMap:
         icp: str = "b2b_saas" if "saas" in vertical else "ecommerce"
         client_name: str = case.get("client_slug", case_id)
 
-        case_dir = _CASES_DIR / case_id
-
         # --- Read churn_scores.csv ---
-        churn_scores_path = case_dir / "outputs" / "churn_scores.csv"
         tier_counts: dict[str, int] = {}
         mrr_by_tier: dict[str, float] = {}
         renewal_60d: int = 0
         score_date: str = ""
 
-        with open(churn_scores_path, newline="") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                seg = row["risk_segment"]
-                mrr_raw = row.get("mrr", "")
-                mrr = float(mrr_raw) if mrr_raw else 0.0
-                days_str = row.get("days_until_renewal", "")
-                days: float | None = float(days_str) if days_str else None
+        for row in read_churn_scores_raw(case_id):
+            seg = row["risk_segment"]
+            mrr_raw = row.get("mrr", "")
+            mrr = float(mrr_raw) if mrr_raw else 0.0
+            days_str = row.get("days_until_renewal", "")
+            days: float | None = float(days_str) if days_str else None
 
-                tier_counts[seg] = tier_counts.get(seg, 0) + 1
-                mrr_by_tier[seg] = mrr_by_tier.get(seg, 0.0) + mrr
+            tier_counts[seg] = tier_counts.get(seg, 0) + 1
+            mrr_by_tier[seg] = mrr_by_tier.get(seg, 0.0) + mrr
 
-                if not score_date:
-                    score_date = row.get("score_date", "")
+            if not score_date:
+                score_date = row.get("score_date", "")
 
-                if days is not None and 0.0 <= days <= 60.0:
-                    renewal_60d += 1
+            if days is not None and 0.0 <= days <= 60.0:
+                renewal_60d += 1
 
         critical_count = tier_counts.get("critical", 0)
         high_count = tier_counts.get("high", 0)
@@ -92,14 +78,9 @@ class RETEN001ContentMap:
         mrr_at_risk = mrr_by_tier.get("critical", 0.0)
 
         # --- Check for gate3_report.json (RETEN-001 specific) ---
-        # Gate 3 may not exist for RETEN-001 in some cases; skip gracefully.
-        gate3_path = case_dir / "qa" / "gate3_report.json"
-        if gate3_path.exists():
-            with open(gate3_path) as f:
-                gate3 = json.load(f)
-            # Only use if this gate3 belongs to RETEN-001
-            if gate3.get("task_id") != "RETEN-001":
-                pass  # Ignore — belongs to a different task
+        gate3 = read_gate3_report(case_id)
+        if gate3 is not None and gate3.get("task_id") != "RETEN-001":
+            gate3 = None  # Ignore — belongs to a different task
 
         # --- Panel 01: Verdict ---
         s_conta = _pluralize(critical_count, "", "s")
@@ -136,7 +117,6 @@ class RETEN001ContentMap:
         )
 
         # --- Panel 02: Insights ---
-        # Block A: gap & impact
         block_a = InsightBlockA(
             gap_description=(
                 "73% dos churns dos últimos 12 meses foram identificados de forma "
@@ -148,7 +128,6 @@ class RETEN001ContentMap:
             ),
         )
 
-        # Block B: predictors + performance
         block_b = InsightBlockB(
             predictors=[
                 PredictorBar(
@@ -176,7 +155,6 @@ class RETEN001ContentMap:
         panel_insights = PanelInsights(block_a=block_a, block_b=block_b)
 
         # --- Panel 03: Actions ---
-        # Build urgency tag for CRITICAL row if there are renewals ≤60 days
         critical_urgency_tag: str | None = (
             f"Renovação ≤ 60 dias" if renewal_60d > 0 else None
         )

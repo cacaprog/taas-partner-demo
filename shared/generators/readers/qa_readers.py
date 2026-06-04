@@ -1,4 +1,5 @@
 from __future__ import annotations
+import csv
 import json
 from pathlib import Path
 from ..models import ScoreRecord
@@ -33,6 +34,49 @@ def read_metrics_json(case_id: str) -> dict | None:
 
 def read_scorecard_json(case_id: str) -> dict | None:
     return _read_json(_case_dir(case_id) / "outputs" / "scorecard.json")
+
+
+def read_scorecard_full_json(case_id: str) -> dict | None:
+    return _read_json(_case_dir(case_id) / "outputs" / "diag001" / "scorecard_full.json")
+
+
+def read_viability_json(case_id: str) -> dict | None:
+    return _read_json(_case_dir(case_id) / "outputs" / "diag001" / "viability.json")
+
+
+_SEGMENTS_CANDIDATES = [
+    "segments_score_file.csv",
+    "rfm_segments.csv",
+    "segment_scores.csv",
+    "expan001_segments.csv",
+]
+
+
+def _read_csv_raw(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    try:
+        with open(path, newline="") as f:
+            return list(csv.DictReader(f))
+    except Exception:
+        return []
+
+
+def read_lead_scores_raw(case_id: str) -> list[dict]:
+    return _read_csv_raw(_case_dir(case_id) / "outputs" / "lead_scores.csv")
+
+
+def read_churn_scores_raw(case_id: str) -> list[dict]:
+    return _read_csv_raw(_case_dir(case_id) / "outputs" / "churn_scores.csv")
+
+
+def read_segments_score_csv(case_id: str) -> list[dict]:
+    outputs = _case_dir(case_id) / "outputs"
+    for candidate in _SEGMENTS_CANDIDATES:
+        path = outputs / candidate
+        if path.exists():
+            return _read_csv_raw(path)
+    return []
 
 
 def read_score_records(case_id: str) -> list[ScoreRecord]:

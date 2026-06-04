@@ -7,10 +7,9 @@ placeholder content when expan001 data files are not present.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from shared.generators.builders.content_maps import REGISTRY, TaskContentMap
 from shared.generators.readers.cases_reader import get_case
+from shared.generators.readers.qa_readers import read_segments_score_csv
 from shared.generators.report_models import (
     ActionRow,
     DownloadButton,
@@ -26,18 +25,7 @@ from shared.generators.report_models import (
     ReportContext,
 )
 
-# Base path for cases directory — same depth as aquis001_map.py
-_CASES_DIR = Path(__file__).parents[4] / "cases"
-
 _PLACEHOLDER_DATE = "2026-06-02"
-
-# Candidate data file names to look for under cases/{case_id}/outputs/
-_DATA_CANDIDATES = [
-    "rfm_segments.csv",
-    "segment_scores.csv",
-    "expan001_segments.csv",
-    "segments_score_file.csv",
-]
 
 
 class EXPAN001ContentMap:
@@ -48,30 +36,17 @@ class EXPAN001ContentMap:
 
     def build(self, case_id: str) -> ReportContext:
         """Read pipeline artifacts for *case_id* and return a ReportContext."""
-        outputs_dir = _CASES_DIR / case_id / "outputs"
-
-        # Try to find a known expan001 data file
-        data_file: Path | None = None
-        for candidate in _DATA_CANDIDATES:
-            path = outputs_dir / candidate
-            if path.exists():
-                data_file = path
-                break
-
-        if data_file is None:
+        rows = read_segments_score_csv(case_id)
+        if not rows:
             return self._placeholder_context(case_id)
-
-        # If data exists, delegate to the real reader
-        return self._build_from_file(case_id, data_file)
+        return self._build_from_rows(case_id, rows)
 
     # ------------------------------------------------------------------
-    # Real data path (currently unreachable for demo cases but complete)
+    # Real data path
     # ------------------------------------------------------------------
 
-    def _build_from_file(self, case_id: str, data_file: Path) -> ReportContext:
-        """Build context from a segments CSV file."""
-        import csv
-
+    def _build_from_rows(self, case_id: str, rows: list[dict]) -> ReportContext:
+        """Build context from segment CSV rows."""
         case = get_case(case_id)
         vertical = case.get("vertical", "b2b-saas")
         icp: str = "b2b_saas" if "saas" in vertical else "ecommerce"
@@ -81,15 +56,13 @@ class EXPAN001ContentMap:
         segment_revenue: dict[str, float] = {}
         model_date: str = _PLACEHOLDER_DATE
 
-        with open(data_file, newline="") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                seg = row.get("segment", row.get("risk_segment", "unknown"))
-                revenue = float(row.get("revenue", row.get("mrr", 0)))
-                segment_counts[seg] = segment_counts.get(seg, 0) + 1
-                segment_revenue[seg] = segment_revenue.get(seg, 0.0) + revenue
-                if not model_date or model_date == _PLACEHOLDER_DATE:
-                    model_date = row.get("score_date", row.get("model_date", _PLACEHOLDER_DATE))
+        for row in rows:
+            seg = row.get("segment", row.get("risk_segment", "unknown"))
+            revenue = float(row.get("revenue", row.get("mrr", 0)))
+            segment_counts[seg] = segment_counts.get(seg, 0) + 1
+            segment_revenue[seg] = segment_revenue.get(seg, 0.0) + revenue
+            if not model_date or model_date == _PLACEHOLDER_DATE:
+                model_date = row.get("score_date", row.get("model_date", _PLACEHOLDER_DATE))
 
         total_customers = sum(segment_counts.values())
         total_revenue = sum(segment_revenue.values())
@@ -142,7 +115,7 @@ class EXPAN001ContentMap:
             ),
         )
 
-        rows: list[ActionRow] = [
+        rows_actions: list[ActionRow] = [
             ActionRow(
                 tier_label="ATIVAR",
                 count=top_count,
@@ -154,7 +127,7 @@ class EXPAN001ContentMap:
                 automation_restriction=False,
             )
         ]
-        panel_actions = PanelActions(rows=rows)
+        panel_actions = PanelActions(rows=rows_actions)
 
         panel_data = PanelData(
             record_count=total_customers,

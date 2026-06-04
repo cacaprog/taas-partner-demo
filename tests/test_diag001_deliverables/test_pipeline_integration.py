@@ -158,4 +158,6 @@ def test_manifest_json_written(tmp_path, monkeypatch):
     assert manifest_path.exists()
     data = json.loads(manifest_path.read_text())
     assert data["case_id"] == "dp-saas-001"
-    assert data["pii_check_passed"] is True
+    assert data["task_id"] == "DIAG-001"
+    assert data["schema_version"] == "1.0"
+    assert isinstance(data["artifacts"], list)

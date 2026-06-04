@@ -1,6 +1,6 @@
 # Budget Reallocation Memo — dp-pet-001 / AQUIS-002
 
-**Gerado em:** 2026-06-02
+**Gerado em:** 2026-06-04
 
 ## Resumo Executivo
 
@@ -10,23 +10,23 @@ Análise de 8 canais de aquisição com base em cohort retention (D30–D365) e 
 
 | Rank | Canal | LTV Médio (R$) | Retenção D90 | Quality Score |
 |------|-------|---------------|--------------|---------------|
-| 1 | tiktok | R$ 1109.63 | 86.3% | 0.821 |
-| 2 | influencer | R$ 1166.21 | 81.7% | 0.817 |
-| 3 | referral | R$ 1132.27 | 81.0% | 0.786 |
-| 4 | organic | R$ 1103.14 | 80.8% | 0.764 |
-| 5 | google_search | R$ 1074.17 | 80.0% | 0.737 |
-| 6 | meta | R$ 1007.39 | 80.3% | 0.694 |
-| 7 | email | R$ 1014.92 | 79.2% | 0.689 |
-| 8 | other | R$ 1000.11 | 79.1% | 0.678 |
+| 1 | other | R$ 1084.28 | 80.2% | 0.802 |
+| 2 | tiktok | R$ 1075.37 | 80.3% | 0.796 |
+| 3 | google_search | R$ 1058.31 | 81.1% | 0.792 |
+| 4 | influencer | R$ 1027.14 | 81.5% | 0.772 |
+| 5 | meta | R$ 1045.35 | 79.9% | 0.770 |
+| 6 | email | R$ 1050.34 | 78.6% | 0.761 |
+| 7 | referral | R$ 1012.28 | 80.3% | 0.750 |
+| 8 | organic | R$ 1017.00 | 78.7% | 0.738 |
 
 ## Recomendação
 
-**Aumentar investimento**: tiktok (LTV médio R$ 1109.63)
+**Aumentar investimento**: other (LTV médio R$ 1084.28)
 
-**Reduzir / revisar**: other
+**Reduzir / revisar**: organic
 
 ## Próximos Passos
 
 1. Definir aumento de orçamento para canais top-2 no próximo trimestre
-2. A/B test de criativo em tiktok com controle de LTV aos 90 dias
-3. Revisar targeting de other ou descontinuar
+2. A/B test de criativo em other com controle de LTV aos 90 dias
+3. Revisar targeting de organic ou descontinuar

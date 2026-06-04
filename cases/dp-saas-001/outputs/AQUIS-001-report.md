@@ -1,6 +1,6 @@
 # Lead Scoring Report — dp-saas-001 / AQUIS-001
 
-**Gerado em:** 2026-06-02
+**Gerado em:** 2026-06-04
 **Modelo:** lightgbm-aquis001-v1
 **Total de leads:** 1800
 
@@ -8,19 +8,19 @@
 
 | Métrica | Valor |
 |---------|-------|
-| AUC-ROC | 0.5092 |
-| KS Statistic | 0.0838 |
-| Precision@Top20% | 0.1806 |
-| Lift Decile 1 | 1.0656 |
+| AUC-ROC | 0.5579 |
+| KS Statistic | 0.1558 |
+| Precision@Top20% | 0.1667 |
+| Lift Decile 1 | 1.1321 |
 
 ## Distribuição de Priority Tiers
 
 | Tier | % da Base |
 |------|-----------|
 | Hot | 0.1% |
-| Warm | 1.5% |
-| Nurture | 9.6% |
-| Suppress | 88.9% |
+| Warm | 0.7% |
+| Nurture | 8.2% |
+| Suppress | 90.9% |
 
 ## Recomendações para SDR
 

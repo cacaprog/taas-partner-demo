@@ -1,6 +1,6 @@
 # Data Readiness Report — dp-moda-001
 
-**Gerado em:** 2026-05-28
+**Gerado em:** 2026-06-04
 **Preparado por:** Cairo Cananéa
 **Vertical:** ecommerce-moda
 
@@ -17,12 +17,12 @@ schemas declarados no Input Contract.
 
 | Métrica | Valor |
 |---------|-------|
-| customer_id_fill_rate | 0.669 |
-| channel_source_fill_rate | 0.692 |
+| customer_id_fill_rate | 0.67 |
+| channel_source_fill_rate | 0.687 |
 | history_months | 30.4 |
 | gmv_positive_rate | 1.0 |
-| avg_order_value | 310.66 |
-| total_rows | 20451 |
+| avg_order_value | 310.83 |
+| total_rows | 19969 |
 
 ---
 

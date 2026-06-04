@@ -1,20 +1,22 @@
 from __future__ import annotations
 from ...models import EmbeddedChart
-from ...readers.qa_readers import read_scorecard_json
+from ...readers.qa_readers import read_scorecard_full_json
 from ..chart_builder_base import build_chartjs_bar_config, validate_palette_parity
 from ...theme_palette import DARK_PALETTE, LIGHT_PALETTE
 
 
 def build(case_id: str) -> list[EmbeddedChart]:
-    scorecard = read_scorecard_json(case_id)
+    scorecard = read_scorecard_full_json(case_id)
     if not scorecard:
         return []
     sources = scorecard.get("sources", [])
     if not sources:
         return []
 
-    names = [s.get("name", f"Fonte {i+1}") for i, s in enumerate(sources)]
-    scores = [float(s.get("quality_score", s.get("score", 0.5))) for s in sources]
+    # scorecard_full.json uses source_name and composite_score (0-100 scale)
+    names = [s.get("source_name", s.get("name", f"Fonte {i+1}")) for i, s in enumerate(sources)]
+    raw = [float(s.get("composite_score", s.get("quality_score", s.get("score", 50)))) for s in sources]
+    scores = [v / 100 if v > 1 else v for v in raw]
 
     dark_tiers = DARK_PALETTE["risk_tiers"]
     light_tiers = LIGHT_PALETTE["risk_tiers"]

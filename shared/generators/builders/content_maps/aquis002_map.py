@@ -6,10 +6,9 @@ ReportContext ready for template rendering.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from shared.generators.builders.content_maps import REGISTRY, TaskContentMap
 from shared.generators.readers.cases_reader import get_case
+from shared.generators.readers.parquet_reader import read_channel_ranking_csv
 from shared.generators.report_models import (
     ActionRow,
     DownloadButton,
@@ -25,9 +24,6 @@ from shared.generators.report_models import (
     ReportContext,
 )
 
-# Base path for cases directory — same depth as aquis001_map.py
-_CASES_DIR = Path(__file__).parents[4] / "cases"
-
 _PLACEHOLDER_DATE = "2026-06-02"
 
 
@@ -39,14 +35,12 @@ class AQUIS002ContentMap:
 
     def build(self, case_id: str) -> ReportContext:
         """Read pipeline artifacts for *case_id* and return a ReportContext."""
-        channel_file = _CASES_DIR / case_id / "outputs" / "channel_ranking.csv"
+        df = read_channel_ranking_csv(case_id)
 
-        if not channel_file.exists():
+        if df is None:
             return self._placeholder_context(case_id)
 
-        import pandas as pd  # noqa: PLC0415 — deferred to avoid hard dependency
-
-        df = pd.read_csv(channel_file).sort_values("rank").reset_index(drop=True)
+        df = df.sort_values("rank").reset_index(drop=True)
 
         case = get_case(case_id)
         vertical = case.get("vertical", "b2b-saas")

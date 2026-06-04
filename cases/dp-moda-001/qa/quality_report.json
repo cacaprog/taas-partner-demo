@@ -1,11 +1,11 @@
 {
   "vertical": "ecommerce-moda",
-  "computed_at": "2026-05-28T23:58:30.202921",
-  "customer_id_fill_rate": 0.669,
-  "channel_source_fill_rate": 0.692,
+  "computed_at": "2026-06-04T19:26:48.199595",
+  "customer_id_fill_rate": 0.67,
+  "channel_source_fill_rate": 0.687,
   "history_months": 30.4,
   "gmv_positive_rate": 1.0,
-  "avg_order_value": 310.66,
-  "total_rows": 20451,
+  "avg_order_value": 310.83,
+  "total_rows": 19969,
   "gate1_status": "PASSED_WITH_WARNINGS"
 }

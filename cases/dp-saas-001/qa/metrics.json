@@ -3,8 +3,8 @@
   "ks_statistic": 1.0,
   "brier_score": 0.0,
   "precision_top20": 1.0,
-  "lift_decile1": 4.6667,
+  "lift_decile1": 4.3077,
   "n_train": 224,
   "n_test": 56,
-  "churn_rate_test": 0.2143
+  "churn_rate_test": 0.2321
 }

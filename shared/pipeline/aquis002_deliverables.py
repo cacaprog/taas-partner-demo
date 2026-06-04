@@ -223,14 +223,18 @@ def run(
     manifest_path = output_dir / "manifest.json"
     manifest_data = {
         "case_id": manifest.case_id,
-        "vertical": manifest.vertical,
+        "task_id": "AQUIS-002",
+        "schema_version": "1.0",
         "generated_at": manifest.generated_at,
-        "pii_check": manifest.pii_check,
-        "pii_detections": manifest.pii_detections,
-        "page_count_e4": manifest.page_count_e4,
-        "page_limit_e4_ok": manifest.page_limit_e4_ok,
-        "exception_flags": manifest.exception_flags,
-        "files": manifest.files,
+        "gate_status": {"gate3": "N/A", "gate4": "N/A"},
+        "artifacts": [
+            {
+                "role": Path(fname).stem,
+                "path": f"outputs/aquis002/{fname}",
+                "size_bytes": (output_dir / fname).stat().st_size if (output_dir / fname).exists() else 0,
+            }
+            for fname in manifest.files
+        ],
     }
     manifest_path.write_text(json.dumps(manifest_data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[AQUIS-002-DEL] Done. Manifest: {manifest_path}")

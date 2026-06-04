@@ -6,11 +6,13 @@ ReportContext ready for template rendering.
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 from shared.generators.builders.content_maps import REGISTRY, TaskContentMap
 from shared.generators.readers.cases_reader import get_case
+from shared.generators.readers.qa_readers import (
+    read_gate1_report,
+    read_scorecard_json,
+    read_viability_json,
+)
 from shared.generators.report_models import (
     ActionRow,
     DownloadButton,
@@ -26,9 +28,6 @@ from shared.generators.report_models import (
     ReportContext,
 )
 
-# Base path for cases directory — same depth as aquis001_map.py
-_CASES_DIR = Path(__file__).parents[4] / "cases"
-
 
 class DIAG001ContentMap:
     """Content map for DIAG-001: Data Diagnostics task."""
@@ -43,25 +42,17 @@ class DIAG001ContentMap:
         icp: str = "b2b_saas" if "saas" in vertical else "ecommerce"
         client_name: str = case.get("client_slug", case_id)
 
-        case_dir = _CASES_DIR / case_id
-
         # --- Read gate1_report.json ---
-        gate1_path = case_dir / "qa" / "gate1_report.json"
-        with open(gate1_path) as f:
-            gate1 = json.load(f)
+        gate1 = read_gate1_report(case_id) or {}
         gate1_status: str = gate1.get("status", "UNKNOWN")
         checks: list[dict] = gate1.get("checks", [])
 
         # --- Read scorecard.json ---
-        sc_path = case_dir / "outputs" / "scorecard.json"
-        with open(sc_path) as f:
-            sc = json.load(f)
+        sc = read_scorecard_json(case_id) or {}
         total_rows: int = sc.get("quality_metrics", {}).get("total_rows", 0)
 
         # --- Read viability.json ---
-        via_path = case_dir / "outputs" / "diag001" / "viability.json"
-        with open(via_path) as f:
-            via = json.load(f)
+        via = read_viability_json(case_id) or {}
         tasks: list[dict] = via.get("tasks", [])
 
         viable_count = sum(1 for t in tasks if t["status"] == "green")
