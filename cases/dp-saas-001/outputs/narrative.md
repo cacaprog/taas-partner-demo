@@ -47,6 +47,7 @@ Auditamos a base de contas, produto e leads. Os dados passaram no Gate 1 sem res
 estrutura consistente e bem alimentada desde a migração para o HubSpot. Esse resultado
 confirmou algo importante: a hipótese do VP sobre o MQL não era um problema de dados.
 Era um problema de modelo — que ainda precisava de mais histórico para ser resolvido.
+Essa clareza poupou semanas de trabalho em cima de um modelo que, com os dados disponíveis, nunca entregaria valor real.
 
 **RETEN-001 — Modelo de churn de contas**
 Treinamos um modelo de churn específico para a dinâmica B2B SaaS com 280 contas ativas.
@@ -60,11 +61,11 @@ O modelo foi avaliado nos Gates de qualidade internos antes de qualquer entrega.
 
 **O Gate 3 bloqueou a entrega.**
 
-AUC-ROC de 0,56 — pouco acima de 0,50, o desempenho de um modelo que não aprendeu
-nada. Com apenas ~14 meses de histórico e 303 conversões, o dataset não tinha volume
+AUC-ROC de 0,56 — equivalente a uma escolha aleatória, sem capacidade de distinguir quem vai comprar de quem não vai. Com apenas ~14 meses de histórico e 303 conversões, o dataset não tinha volume
 suficiente para um modelo supervisionado robusto. A entrega foi bloqueada
 automaticamente. Um arquivo de score foi gerado para revisão interna, mas não foi
 disponibilizado ao cliente.
+O cliente soube imediatamente o que aconteceu, por que aconteceu, e o que é necessário para que o modelo seja viável — sem ter tomado nenhuma decisão com base em dados insuficientes.
 
 O diagnóstico chegou junto com a solução: acumular mais histórico (alvo: 18–24 meses,
 500+ conversões) e retomar em 6–8 meses.
@@ -78,7 +79,7 @@ O diagnóstico chegou junto com a solução: acumular mais histórico (alvo: 18�
 | Contas em risco crítico de churn | 61 contas (21,8% da base) — playbook ativo |
 | Lead scoring | Bloqueado — AUC 0,56, abaixo do limiar de qualidade |
 | Transparência ao cliente | Diagnóstico documentado com causa e critério de retomada |
-| Proteção entregue | Nenhum modelo ruim chegou ao cliente |
+| Proteção entregue | SDRs não tomaram decisões com base num modelo inválido — nenhum score ruim foi entregue como funcional |
 
 *Resultados obtidos sobre base sintética de demonstração; valores reais variam conforme qualidade e volume dos dados do cliente.*
 
