@@ -45,7 +45,7 @@ A Diretora de Marketing enfrentava três questões sem resposta:
 
 **DIAG-001 — Diagnóstico de dados**
 Auditamos a base completa e identificamos quatro problemas: 33% de pedidos com checkout
-anônimo, rastreamento de canal ausente em 31% dos pedidos, e inconsistências de ID
+anônimo, rastreamento de canal ausente em 30% dos pedidos, e inconsistências de ID
 entre plataformas. O relatório foi entregue antes do início dos modelos, com
 recomendações priorizadas por impacto. A equipe entrou na fase analítica sabendo o que
 podia confiar — e o que precisava corrigir primeiro.
