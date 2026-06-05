@@ -71,6 +71,27 @@ def check_report_sections(report_path: str, required_sections: list[str]) -> dic
     }
 
 
+def check_report_smoke(case_id: str, task_id: str) -> dict:
+    """Run ReportGenerator smoke test for a task; returns check dict."""
+    try:
+        from shared.generators.report_generator import ReportGenerator
+        gen = ReportGenerator(case_id, task_id)
+        ctx = gen.build_context()
+        html = gen.render_html(ctx)
+        violations = gen.smoke_test(html)
+        return {
+            "name": f"report_smoke_{task_id}",
+            "passed": len(violations) == 0,
+            "violations": violations,
+        }
+    except Exception as exc:
+        return {
+            "name": f"report_smoke_{task_id}",
+            "passed": False,
+            "error": str(exc),
+        }
+
+
 def check_dashboard_smoke(dashboard_path: str) -> dict:
     path = Path(dashboard_path)
     if not path.exists():
@@ -119,6 +140,21 @@ def run_gate4(case_id: str, task_id: str) -> dict:
     if dashboard.exists():
         checks.append(check_dashboard_smoke(str(dashboard)))
 
+    # Report template smoke test — run for the given task_id
+    from shared.generators.builders.content_maps import get_registered_tasks
+    if task_id in get_registered_tasks():
+        checks.append(check_report_smoke(case_id, task_id))
+
+    # Catalog validation — verifies declared artifacts exist
+    from shared.validators.validate_catalog import validate_catalog
+    catalog_result = validate_catalog(case_id, task_id)
+    checks.append({
+        "name": "catalog_validation",
+        "passed": catalog_result["status"] != "BLOCKED",
+        "status": catalog_result["status"],
+        "findings": catalog_result["findings"],
+    })
+
     blocking = [c for c in checks if not c.get("passed", True)]
     status = "PASSED" if not blocking else "BLOCKED"
 
@@ -135,6 +171,85 @@ def run_gate4(case_id: str, task_id: str) -> dict:
     with open(qa_dir / "gate4_report.json", "w") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
     return report
+
+
+def check_diag001_deliverables(case_id: str) -> dict:
+    """Verify all expected DIAG-001 deliverable outputs exist and are schema-valid.
+
+    Returns a dict with keys: status ("OK"|"WARNING"|"BLOCKED"), findings (list[str]).
+    """
+    out_dir = Path(f"cases/{case_id}/outputs/diag001")
+    findings: list[str] = []
+
+    required_files = [
+        "01_inventory_report.md",
+        "02_scorecard.md",
+        "02_scorecard.xlsx",
+        "03_viability.md",
+        "04_roadmap.md",
+        "04_roadmap.pptx",
+        "05_handoff_brief.md",
+        "scorecard_full.json",
+        "viability.json",
+    ]
+    for fname in required_files:
+        fpath = out_dir / fname
+        if not fpath.exists():
+            findings.append(f"MISSING: {fname}")
+
+    scorecard_json = out_dir / "scorecard_full.json"
+    if scorecard_json.exists():
+        try:
+            data = json.loads(scorecard_json.read_text(encoding="utf-8"))
+            composite = float(data.get("composite_score", -1))
+            if not (0 <= composite <= 100):
+                findings.append(f"scorecard_full.json: composite_score out of range ({composite})")
+            for src in data.get("sources", []):
+                dims = src.get("dimensions", {})
+                expected = {"completude", "consistencia", "temporalidade", "granularidade", "lgpd_conformidade"}
+                missing_dims = expected - set(dims.keys())
+                if missing_dims:
+                    findings.append(f"scorecard_full.json: missing dimensions {missing_dims} in source '{src.get('source_name')}'")
+        except Exception as e:
+            findings.append(f"scorecard_full.json: parse error — {e}")
+
+    viability_json = out_dir / "viability.json"
+    if viability_json.exists():
+        try:
+            data = json.loads(viability_json.read_text(encoding="utf-8"))
+            if len(data.get("tasks", [])) < 3:
+                findings.append(f"viability.json: fewer than 3 tasks ({len(data.get('tasks', []))})")
+        except Exception as e:
+            findings.append(f"viability.json: parse error — {e}")
+
+    pii_json = out_dir / "pii_check_report.json"
+    if pii_json.exists():
+        try:
+            data = json.loads(pii_json.read_text(encoding="utf-8"))
+            if not data.get("passed", False):
+                detections = data.get("detections", [])
+                findings.append(f"pii_check_report.json: PII check FAILED ({len(detections)} detection(s))")
+        except Exception as e:
+            findings.append(f"pii_check_report.json: parse error — {e}")
+    else:
+        qa_pii = Path(f"cases/{case_id}/qa/pii_check_report.json")
+        if qa_pii.exists():
+            try:
+                data = json.loads(qa_pii.read_text(encoding="utf-8"))
+                if not data.get("passed", False):
+                    findings.append("pii_check_report.json (qa/): PII check FAILED")
+            except Exception:
+                pass
+
+    blocking = [f for f in findings if f.startswith("MISSING:") or "FAILED" in f]
+    if blocking:
+        status = "BLOCKED"
+    elif findings:
+        status = "WARNING"
+    else:
+        status = "OK"
+
+    return {"status": status, "findings": findings}
 
 
 def _find_score_file(outputs_dir: Path, vertical: str) -> Path | None:

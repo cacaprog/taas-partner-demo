@@ -2,7 +2,7 @@
 
 **Case ID**: dp-moda-001
 **Vertical**: ecommerce-moda
-**Score Date**: 2026-05-28
+**Score Date**: 2026-06-04
 **Algorithm**: LightGBM (n_estimators=200, lr=0.05, num_leaves=31)
 **random_state**: 42
 
@@ -10,11 +10,11 @@
 
 | Metric | Value | Threshold | Status |
 |--------|-------|-----------|--------|
-| AUC-ROC | 0.8101 | ≥ 0.70 | ✅ |
-| KS Statistic | 0.5236 | ≥ 0.25 | ✅ |
-| Brier Score | 0.1665 | ≤ 0.20 | ✅ |
+| AUC-ROC | 0.771 | ≥ 0.70 | ✅ |
+| KS Statistic | 0.4691 | ≥ 0.25 | ✅ |
+| Brier Score | 0.1869 | ≤ 0.20 | ✅ |
 | Precision@Top20% | 0.994 | ≥ 0.55 | ✅ |
-| Lift Decile 1 | 1.4736 | ≥ 2.0 | ⚠️ |
+| Lift Decile 1 | 1.4335 | ≥ 2.0 | ⚠️ |
 
 ## Churn Label Definition
 

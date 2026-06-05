@@ -1,0 +1,436 @@
+/* Universal Output Template — TaaS Catalog Reports
+   Design system: spec 007-aquis001-output-template
+   Independent of main.css — do not import from client-dashboard. */
+
+/* ── Print / PDF (WeasyPrint) ────────────────────────────────────────────── */
+@page {
+  margin: 20mm;
+}
+
+/* ── Design tokens ───────────────────────────────────────────────────────── */
+:root {
+  --surface:          #ffffff;
+  --page-bg:          #f1f3f5;
+  --border:           #e5e7eb;
+  --border-subtle:    #f3f4f6;
+  --text-primary:     #111827;
+  --text-secondary:   #374151;
+  --text-muted:       #6b7280;
+  --text-label:       #9ca3af;
+  --accent-blue:      #1d4ed8;
+  --accent-blue-bg:   #eff6ff;
+  --accent-amber:     #b45309;
+  --accent-amber-bg:  #fffbeb;
+  --bar-fill:         rgba(29, 78, 216, 0.7);
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Base typography ─────────────────────────────────────────────────────── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--text-primary);
+  background: var(--page-bg);
+}
+
+/* ── Page wrapper ────────────────────────────────────────────────────────── */
+.report-shell {
+  background: var(--page-bg);
+  min-height: 100vh;
+  padding: 32px 24px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.report-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 4px 20px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.report-client-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-right: auto;
+}
+
+.report-task-id {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.report-model-date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ── Panel card (white surface) ──────────────────────────────────────────── */
+.report-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 28px;
+  margin-bottom: 16px;
+}
+
+/* ── Panel label — "01 · Verdict" style ──────────────────────────────────── */
+.panel-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-label);
+  margin-bottom: 12px;
+}
+
+/* ── Panel 01: Headline ──────────────────────────────────────────────────── */
+.panel-headline {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+  /* Max 2 lines */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  /* Fallback for non-WebKit (WeasyPrint) */
+  max-height: calc(17px * 1.35 * 2);
+  margin-bottom: 16px;
+}
+
+/* ── Metric strip ────────────────────────────────────────────────────────── */
+.metric-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── Metric box ──────────────────────────────────────────────────────────── */
+.metric-box {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 16px;
+  min-width: 100px;
+}
+
+.metric-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-label);
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.metric-value--blue   { color: var(--accent-blue); }
+.metric-value--amber  { color: var(--accent-amber); }
+.metric-value--gray   { color: var(--text-muted); }
+.metric-value--neutral { color: var(--text-primary); }
+
+/* ── Insight divider ─────────────────────────────────────────────────────── */
+.insight-divider {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 16px 0;
+}
+
+/* ── Body text ───────────────────────────────────────────────────────────── */
+.panel-body {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* ── Predictor bars ──────────────────────────────────────────────────────── */
+.predictor-bar-wrap {
+  margin-bottom: 8px;
+}
+
+.predictor-bar-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.predictor-bar-track {
+  background: var(--border-subtle);
+  border-radius: 3px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.predictor-bar-fill {
+  background: var(--bar-fill);
+  height: 100%;
+  border-radius: 3px;
+}
+
+/* ── Action rows ─────────────────────────────────────────────────────────── */
+.action-row {
+  border-left: 4px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+}
+
+.action-row + .action-row {
+  margin-top: 0;
+}
+
+.action-row--blue {
+  border-left-color: var(--accent-blue);
+  background: var(--accent-blue-bg);
+}
+
+.action-row--amber {
+  border-left-color: var(--accent-amber);
+  background: var(--accent-amber-bg);
+}
+
+.action-row--gray {
+  border-left-color: var(--text-label);
+  background: var(--border-subtle);
+}
+
+.action-row-tier {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.action-row--blue .action-row-tier  { color: var(--accent-blue); }
+.action-row--amber .action-row-tier { color: var(--accent-amber); }
+
+.action-row-body {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.action-row-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: var(--border);
+  color: var(--text-muted);
+}
+
+.action-row--blue  .action-row-tag { background: var(--accent-blue);  color: #fff; }
+.action-row--amber .action-row-tag { background: var(--accent-amber); color: #fff; }
+
+/* ── Download buttons ────────────────────────────────────────────────────── */
+.download-btn {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 8px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  line-height: 1.4;
+}
+
+.download-btn--primary {
+  background: var(--accent-blue);
+  color: #fff;
+  border-color: var(--accent-blue);
+}
+
+.download-btn--primary:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+.download-btn--secondary {
+  background: var(--surface);
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+.download-btn--secondary:hover {
+  background: var(--accent-blue-bg);
+}
+
+/* ── ICP badge ───────────────────────────────────────────────────────────── */
+.icp-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.icp-badge--saas {
+  background: var(--accent-blue-bg);
+  color: var(--accent-blue);
+}
+
+.icp-badge--ecomm {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+/* ── Panel 02: Insight blocks ────────────────────────────────────────────── */
+.insight-block-a {
+  margin-bottom: 0;
+}
+
+.insight-gap {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.insight-impact {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-top: 4px;
+}
+
+.insight-block-b {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.insight-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-label);
+  margin-bottom: 8px;
+}
+
+.predictors-section {
+  margin-bottom: 8px;
+}
+
+/* ── Predictor bar row ───────────────────────────────────────────────────── */
+.predictor-bar-row {
+  margin-bottom: 8px;
+}
+
+/* ── Performance items ───────────────────────────────────────────────────── */
+.performance-section {
+  margin-top: 0;
+}
+
+.performance-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.perf-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 80px;
+}
+
+.perf-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.perf-benchmark {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ── Panel 04: Data ──────────────────────────────────────────────────────── */
+.panel-data-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.panel-data-lgpd {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 16px;
+}
+
+.panel-data-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.download-btn-overflow {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  align-self: center;
+}
+
+.download-btn-overflow:hover {
+  color: var(--accent-blue);
+  text-decoration: underline;
+}
+
+/* ── Calibration note ────────────────────────────────────────────────────── */
+.calibration-note {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ── Panel 03: Action rows container ─────────────────────────────────────── */
+.action-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── Action row restriction note ─────────────────────────────────────────── */
+.action-row-restriction {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-top: 4px;
+}

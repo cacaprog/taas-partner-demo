@@ -2,7 +2,7 @@
   "case_id": "dp-moda-001",
   "task_id": "RETEN-001",
   "gate": 2,
-  "timestamp": "2026-05-28T23:59:47.317132",
+  "timestamp": "2026-06-04T19:26:59.212279",
   "status": "PASSED",
   "checks": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "name": "churn_volume",
-      "n_churn_events": 2841,
+      "n_churn_events": 2890,
       "threshold": 100,
       "passed": true
     }

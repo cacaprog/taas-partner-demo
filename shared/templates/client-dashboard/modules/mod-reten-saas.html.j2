@@ -36,6 +36,49 @@
   </script>
   {% endif %}
 
+  {# ── Churn trend chart ────────────────────────────────────────────────────── #}
+  {% set trend_chart = task.charts | selectattr("chart_id", "equalto", "reten-trend") | first | default(None) %}
+  {% if task.churn_trend and trend_chart %}
+  <div class="card" style="margin-top: var(--s6)">
+    <div class="card-header">
+      <h2 class="card-title">{{ trend_chart.title }}</h2>
+      <div class="chart-toggles">
+        <button class="toggle-btn active" id="saas-toggle-pct" onclick="saasRetenToggle('pct')">% contas em risco</button>
+        <button class="toggle-btn" id="saas-toggle-mrr" onclick="saasRetenToggle('mrr')">MRR em risco</button>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:280px">
+      <canvas id="{{ trend_chart.chart_id }}" role="img" aria-label="{{ trend_chart.title }}"
+        data-dark-colors="{{ trend_chart.dark_colors | default([]) | tojson }}"
+        data-light-colors="{{ trend_chart.light_colors | default([]) | tojson }}"></canvas>
+      {% if trend_chart.caption %}<p class="chart-caption">{{ trend_chart.caption }}</p>{% endif %}
+    </div>
+  </div>
+  <script>
+  (function(){
+    var cfg = {{ trend_chart.config | tojson }};
+    var ctx = document.getElementById('{{ trend_chart.chart_id }}');
+    window.dashCharts["{{ trend_chart.chart_id }}"] = { chart: new Chart(ctx, cfg), canvas: ctx };
+  })();
+  window.saasRetenToggle = function(mode) {
+    var pctBtn = document.getElementById('saas-toggle-pct');
+    var mrrBtn = document.getElementById('saas-toggle-mrr');
+    var chart = Chart.getChart('{{ trend_chart.chart_id }}');
+    if (!chart) return;
+    if (mode === 'pct') {
+      pctBtn.classList.add('active');
+      mrrBtn.classList.remove('active');
+      chart.data.datasets.forEach(function(ds, i) { chart.setDatasetVisibility(i, i === 0); });
+    } else {
+      mrrBtn.classList.add('active');
+      pctBtn.classList.remove('active');
+      chart.data.datasets.forEach(function(ds, i) { chart.setDatasetVisibility(i, i === 1); });
+    }
+    chart.update();
+  };
+  </script>
+  {% endif %}
+
   {# ── Interactive score table (SaaS columns) ───────────────────────────────── #}
   {% if task.score_records and task.score_records | length > 0 %}
   <div class="card" style="margin-top: var(--s6)">

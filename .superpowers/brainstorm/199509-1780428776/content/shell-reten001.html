@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shell — RETEN-001</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f1f3f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #111827;
+    padding: 32px 24px;
+    min-height: 100vh;
+  }
+  .page-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 8px;
+  }
+  .page-sub {
+    text-align: center;
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 20px;
+  }
+  .report {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .report-header {
+    padding: 18px 28px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .report-client { font-size: 13px; font-weight: 700; color: #111827; }
+  .report-meta { font-size: 11px; color: #9ca3af; display: flex; gap: 12px; margin-top: 3px; }
+  .icp-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    background: #f0fdf4; color: #166534; padding: 3px 9px; border-radius: 20px;
+    border: 1px solid #bbf7d0; white-space: nowrap;
+  }
+  .panel { padding: 22px 28px; border-bottom: 1px solid #f3f4f6; }
+  .panel:last-child { border-bottom: none; }
+  .panel-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #9ca3af; margin-bottom: 14px;
+  }
+  .verdict-headline { font-size: 17px; font-weight: 600; color: #111827; line-height: 1.4; margin-bottom: 16px; }
+  .metrics-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .metric-box {
+    background: #f9fafb; border: 1px solid #e5e7eb;
+    border-radius: 7px; padding: 10px 16px; min-width: 120px;
+  }
+  .metric-label { font-size: 10px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+  .metric-value { font-size: 22px; font-weight: 700; color: #111827; }
+  .metric-value.accent { color: #1d4ed8; }
+  .metric-value.warn   { color: #b45309; }
+  .metric-value.muted  { color: #6b7280; }
+
+  .insight-group { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .insight-col { flex: 1; min-width: 180px; }
+  .insight-title { font-size: 11px; font-weight: 700; color: #374151; margin-bottom: 8px; }
+  .insight-body { font-size: 12px; color: #6b7280; line-height: 1.7; }
+  .insight-body strong { color: #111827; font-weight: 600; }
+  .insight-divider { border: none; border-top: 1px solid #f3f4f6; margin: 16px 0; }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .bar-track { flex: 1; height: 5px; background: #f3f4f6; border-radius: 3px; overflow: hidden; }
+  .bar-fill  { height: 100%; background: #1d4ed8; border-radius: 3px; opacity: .7; }
+  .bar-label { font-size: 11px; color: #6b7280; white-space: nowrap; }
+
+  .action-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 12px; border-radius: 6px; margin-bottom: 6px;
+    background: #f9fafb; border-left: 3px solid #e5e7eb;
+  }
+  .action-row:last-child { margin-bottom: 0; }
+  .action-row.hot  { border-left-color: #1d4ed8; background: #eff6ff; }
+  .action-row.warm { border-left-color: #b45309; background: #fffbeb; }
+  .action-row.muted { border-left-color: #d1d5db; }
+  .action-tier {
+    font-size: 10px; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; white-space: nowrap; padding-top: 2px; min-width: 90px;
+  }
+  .action-tier.hot  { color: #1d4ed8; }
+  .action-tier.warm { color: #b45309; }
+  .action-tier.muted { color: #9ca3af; }
+  .action-text { font-size: 12px; color: #374151; line-height: 1.5; }
+
+  .data-meta { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .data-downloads { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dl-btn {
+    font-size: 11px; font-weight: 600; color: #374151;
+    background: #f9fafb; border: 1px solid #e5e7eb;
+    border-radius: 5px; padding: 6px 14px; cursor: pointer;
+  }
+  .dl-btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+
+  .renewal-tag {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    background: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+    border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-label">Same shell — different task</div>
+<div class="page-sub">RETEN-001 · Churn Prediction + Win-Back &nbsp;·&nbsp; B2B SaaS</div>
+
+<div class="report">
+
+  <!-- Header -->
+  <div class="report-header">
+    <div>
+      <div class="report-client">NovaSaaS Ltda.</div>
+      <div class="report-meta">
+        <span>RETEN-001 · Churn Prediction</span>
+        <span>Modelo atualizado 2026-06-02</span>
+      </div>
+    </div>
+    <div class="icp-badge">B2B SaaS</div>
+  </div>
+
+  <!-- 01 Verdict -->
+  <div class="panel">
+    <div class="panel-label">01 · Verdict</div>
+    <div class="verdict-headline">R$ 38.400 em MRR estão em risco nos próximos 90 dias. 12 contas precisam de ação esta semana.</div>
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-label">MRR em risco</div>
+        <div class="metric-value warn">R$ 38k</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Contas críticas</div>
+        <div class="metric-value accent">12</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Win-back potencial</div>
+        <div class="metric-value">R$ 14k</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">GRR atual</div>
+        <div class="metric-value muted">81%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 Insights -->
+  <div class="panel">
+    <div class="panel-label">02 · Insights</div>
+
+    <!-- Business gap first -->
+    <div class="insight-group">
+      <div class="insight-col">
+        <div class="insight-title">Gap vs. benchmark de GRR saudável</div>
+        <div class="insight-body">
+          GRR atual de <strong>81%</strong> está 4pp abaixo do benchmark (≥ 85%).<br>
+          O CS só descobriu <strong>9 dos 12 cancelamentos</strong> do último trimestre após o cliente sinalizar saída.
+        </div>
+      </div>
+      <div class="insight-col">
+        <div class="insight-title">Impacto de detectar 60 dias antes</div>
+        <div class="insight-body">
+          Com antecedência de 60–90 dias, o modelo indica que<br>
+          <strong>7 das 12 contas críticas</strong> são recuperáveis<br>
+          via QBR ou call de feature adoption.
+        </div>
+      </div>
+    </div>
+
+    <hr class="insight-divider">
+
+    <!-- Analytical detail -->
+    <div class="insight-group">
+      <div class="insight-col">
+        <div class="insight-title">Top 3 sinais preditivos de churn</div>
+        <div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span class="bar-label">DAU caiu &gt; 50% em 30d</span></div>
+        <div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:67%"></div></div><span class="bar-label">Sem QBR há &gt; 90 dias</span></div>
+        <div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:49%"></div></div><span class="bar-label">Ticket crítico aberto</span></div>
+      </div>
+      <div class="insight-col">
+        <div class="insight-title">Performance do modelo</div>
+        <div class="insight-body">
+          AUC-ROC <strong>0.79</strong> &nbsp;✓<br>
+          Precision (alto MRR) <strong>0.74</strong> &nbsp;✓<br>
+          Recall (renovação &lt; 60d) <strong>0.82</strong> &nbsp;✓
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 Actions -->
+  <div class="panel">
+    <div class="panel-label">03 · Ações</div>
+    <div class="action-row hot">
+      <div class="action-tier hot">CRITICAL · 12</div>
+      <div class="action-text">CS Owner: QBR urgente ou call de feature adoption em até <strong>4h</strong>. <span class="renewal-tag">Renovação ≤ 60 dias</span> — não esperar ciclo semanal.</div>
+    </div>
+    <div class="action-row warm">
+      <div class="action-tier warm">HIGH · 28</div>
+      <div class="action-text">Tarefa criada no CRM com contexto completo. Contato em até <strong>24h</strong>. Mid-Market e Enterprise: contato humano apenas — sem automação.</div>
+    </div>
+    <div class="action-row warm">
+      <div class="action-tier warm">WIN-BACK · 34</div>
+      <div class="action-text">Ex-clientes segmentados em 4 grupos. Abordar segmentos 1 e 2 esta semana — motivo de saída recuperável.</div>
+    </div>
+    <div class="action-row muted">
+      <div class="action-tier muted">SUPRIMIR · 19</div>
+      <div class="action-text">LTV histórico &lt; R$ 3k ou encerramento de empresa. Nenhuma ação ativa.</div>
+    </div>
+  </div>
+
+  <!-- 04 Data -->
+  <div class="panel">
+    <div class="panel-label">04 · Dados</div>
+    <div class="data-meta">487 contas ativas pontuadas · Score file pronto para HubSpot / Salesforce · Dashboard operacional ativo</div>
+    <div class="data-downloads">
+      <div class="dl-btn primary">↓ Score file (.csv)</div>
+      <div class="dl-btn">↓ Relatório (.pdf)</div>
+      <div class="dl-btn">→ Dashboard operacional</div>
+      <div class="dl-btn">→ Segmentação win-back</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

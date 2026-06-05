@@ -1,5 +1,6 @@
 """EXPAN-001 Pipeline — Moda LTV projection and RFM segmentation."""
 
+import json
 import warnings
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -271,6 +272,31 @@ def run(case_id: str) -> dict:
     # Gate 4
     gate4_report = run_gate4(case_id, "EXPAN-001")
     print(f"[EXPAN-001] Gate 4: {gate4_report['status']}")
+
+    # Artifact manifest
+    _manifest_dir = outputs_dir / "expan001"
+    _manifest_dir.mkdir(parents=True, exist_ok=True)
+    _manifest_artifacts = []
+    for _role, _fname in [
+        ("segments_score", "segments_score_file.csv"),
+        ("segmentation_dashboard", "dashboard_segments.html"),
+    ]:
+        _fpath = outputs_dir / _fname
+        if _fpath.exists():
+            _manifest_artifacts.append({
+                "role": _role,
+                "path": f"outputs/{_fname}",
+                "size_bytes": _fpath.stat().st_size,
+            })
+    with open(_manifest_dir / "manifest.json", "w") as _mf:
+        json.dump({
+            "case_id": case_id,
+            "task_id": "EXPAN-001",
+            "schema_version": "1.0",
+            "generated_at": datetime.now().isoformat(),
+            "gate_status": {"gate3": "N/A", "gate4": gate4_report["status"]},
+            "artifacts": _manifest_artifacts,
+        }, _mf, indent=2)
 
     return {
         "status": "COMPLETED",

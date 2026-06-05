@@ -9,6 +9,12 @@ import pandas as pd
 
 from synthetic.generators.base_generator import BaseGenerator
 
+_SAAS_VERTICALS = [
+    "fintech", "healthtech", "edtech", "hr_tech", "logtech",
+    "martech", "legaltech", "proptech", "retailtech", "insuretech",
+    "agritech", "govtech", "securitytech", "devtools", "mediatech",
+]
+
 
 class SaasGenerator(BaseGenerator):
     def __init__(
@@ -188,7 +194,7 @@ class SaasGenerator(BaseGenerator):
                 "contact_name": self.fake.name(),
                 "contact_title": self.rng.choice(titles),
                 "company_size": size,
-                "vertical": self.fake.bs().split()[0],
+                "vertical": self.rng.choice(_SAAS_VERTICALS),
                 "lead_source": source,
                 "created_date": created.date(),
                 "demo_requested": demo,

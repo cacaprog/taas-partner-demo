@@ -1,0 +1,27 @@
+{
+  "case_id": "dp-moda-001",
+  "task_id": "RETEN-001",
+  "schema_version": "1.1",
+  "generated_at": "2026-06-04T20:59:32.127595",
+  "gate_status": {
+    "gate3": "PASSED_WITH_WARNINGS",
+    "gate4": "PASSED"
+  },
+  "artifacts": [
+    {
+      "role": "churn_scores",
+      "path": "outputs/churn_scores.csv",
+      "size_bytes": 785928
+    },
+    {
+      "role": "churn_history",
+      "path": "outputs/churn_history.parquet",
+      "size_bytes": 3270
+    },
+    {
+      "role": "winback_segments",
+      "path": "outputs/winback_segments.csv",
+      "size_bytes": 533
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "case_id": "dp-saas-001",
   "gate": 1,
-  "timestamp": "2026-05-29T14:03:24.207919",
+  "timestamp": "2026-06-04T19:27:19.893039",
   "status": "PASSED",
   "checks": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "name": "history_months",
-      "value": 29.4,
+      "value": 29.2,
       "threshold_recommended": 18,
       "threshold_hard_block": 12,
       "passed": true,

@@ -1,7 +1,7 @@
 {
   "case_id": "dp-moda-001",
   "gate": 1,
-  "timestamp": "2026-05-28T23:58:30.154067",
+  "timestamp": "2026-06-04T19:26:48.149505",
   "status": "PASSED_WITH_WARNINGS",
   "checks": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "name": "customer_id_fill_rate",
-      "value": 0.669,
+      "value": 0.67,
       "threshold": 0.6,
       "passed": true
     },
@@ -25,7 +25,7 @@
     },
     {
       "name": "duplicate_order_ids",
-      "n_duplicates": 409,
+      "n_duplicates": 399,
       "passed": false
     },
     {

@@ -1,0 +1,26 @@
+## Entregável 3 — Avaliação de Viabilidade
+
+**Objetivo declarado:** {{ viability.declared_objective }}
+**Vertical:** {{ config.icp_label }}
+
+### Matriz de Viabilidade
+
+| Task | Viabilidade | Pré-condições não atendidas | Esforço de remediação |
+|------|-------------|-----------------------------|-----------------------|
+{% for task in viability.tasks -%}
+| {{ task.task_id }} — {{ task.task_name }} | {{ "🟢 Viável" if task.status == "green" else ("🟡 Condicional" if task.status == "yellow" else "🔴 Inviável agora") }} | {{ task.unmet_preconditions | join("; ") if task.unmet_preconditions else "—" }} | {{ task.remediation_effort }} |
+{% endfor %}
+
+{% if viability.has_consultoria_recommendation %}
+### ⚠️ Recomendação: Consultoria de Estruturação de Dados
+
+Todas as tasks analíticas avaliadas estão inviáveis no momento.
+Recomendamos iniciar com uma **Consultoria de Estruturação de Dados** da Conectivo
+antes de contratar qualquer task analítica.
+
+{% endif %}
+### Sinais de Risco do ICP
+
+{% for signal in config.risk_signals -%}
+- ⚠️ {{ signal }}
+{% endfor %}

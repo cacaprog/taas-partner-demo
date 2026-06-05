@@ -1,23 +1,23 @@
 # Win-Back Playbook — dp-pet-001 / RETEN-001
 
-**Gerado em:** 2026-05-29
+**Gerado em:** 2026-06-04
 **Modelo:** reten-001-v1
-**Score date:** 2026-05-29
+**Score date:** 2026-06-04
 
 ---
 
 ## Visão Geral
 
-Análise de 4763 clientes ativos. Segmento crítico: 61.7% da base. Modelo: reten-001-v1.
+Análise de 4763 clientes ativos. Segmento crítico: 62.6% da base. Modelo: reten-001-v1.
 
 Distribuição de risco da base:
 
 | Segmento | % da base | % da receita em risco |
 |----------|-----------|----------------------|
-| Critical | 61.7% | — |
-| High     | 3.2%     | —     |
+| Critical | 62.6% | — |
+| High     | 2.6%     | —     |
 | Medium   | 1.4%   | —   |
-| Low      | 33.7%      | —      |
+| Low      | 33.3%      | —      |
 
 ---
 

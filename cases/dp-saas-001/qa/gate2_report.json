@@ -2,7 +2,7 @@
   "case_id": "dp-saas-001",
   "task_id": "RETEN-001",
   "gate": 2,
-  "timestamp": "2026-05-28T23:58:39.981941",
+  "timestamp": "2026-06-04T19:27:33.372339",
   "status": "PASSED",
   "checks": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "name": "churn_volume",
-      "n_churn_events": 61,
+      "n_churn_events": 65,
       "threshold": 100,
       "passed": false
     }

@@ -2,7 +2,7 @@
 
 **Case ID**: dp-saas-001
 **Vertical**: b2b-saas
-**Score Date**: 2026-05-28
+**Score Date**: 2026-06-04
 **Algorithm**: LightGBM (n_estimators=200, lr=0.05, num_leaves=31)
 **random_state**: 42
 
@@ -14,7 +14,7 @@
 | KS Statistic | 1.0 | ≥ 0.25 | ✅ |
 | Brier Score | 0.0 | ≤ 0.20 | ✅ |
 | Precision@Top20% | 1.0 | ≥ 0.55 | ✅ |
-| Lift Decile 1 | 4.6667 | ≥ 2.0 | ✅ |
+| Lift Decile 1 | 4.3077 | ≥ 2.0 | ✅ |
 
 ## Churn Label Definition
 

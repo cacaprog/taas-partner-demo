@@ -1,0 +1,54 @@
+# Sessão de Handoff — {{ engagement.client_label }}
+
+**Data/horário:** {{ session.scheduled_datetime if session else "A confirmar" }}
+**Decisor presente:** {{ "Confirmado ✅" if session and session.decisor_confirmed else "Aguardando confirmação" }}
+**Preparado por:** {{ engagement.analyst }}
+**Duração total:** 75 minutos
+
+---
+
+## Agenda da Sessão
+
+| Bloco | Duração | Conteúdo |
+|-------|---------|---------|
+| 1 — Data Quality Scorecard | 20 min | Walkthrough do scorecard: notas por dimensão, nota composta, status por fonte |
+| 2 — Avaliação de Viabilidade | 20 min | Discussão da matriz de viabilidade focada no objetivo: *{{ engagement.declared_objective }}* |
+| 3 — Roadmap de Remediação | 20 min | Apresentação do roadmap de 90 dias: gaps priorizados, opções de remediação, próxima task recomendada |
+| 4 — Q&A e Próximos Passos | 15 min | Perguntas abertas, alinhamento de expectativas, definição de próximos passos concretos |
+
+---
+
+## Checklist de Entregáveis
+
+Os documentos abaixo serão referenciados na sessão e entregues ao cliente:
+
+{% if manifest %}
+- [ ] Entregável 1 — Data Inventory Report: `{{ manifest.deliverable_01_pdf.name if manifest.deliverable_01_pdf else "01_inventory_report.pdf" }}`
+- [ ] Entregável 2 — Scorecard (PDF): `{{ manifest.deliverable_02_pdf.name if manifest.deliverable_02_pdf else "02_scorecard.pdf" }}`
+- [ ] Entregável 2 — Scorecard (XLSX): `{{ manifest.deliverable_02_xlsx.name if manifest.deliverable_02_xlsx else "02_scorecard.xlsx" }}`
+- [ ] Entregáveis 3+4 — Viability + Roadmap: `04_roadmap.pdf`
+- [ ] Entregável 4 — Slide Deck: `{{ manifest.deliverable_04_pptx.name if manifest.deliverable_04_pptx else "04_roadmap.pptx" }}`
+- [ ] Master PDF: `diag001_master.pdf`
+{% else %}
+- [ ] `01_inventory_report.pdf`
+- [ ] `02_scorecard.pdf` e `02_scorecard.xlsx`
+- [ ] `04_roadmap.pdf` e `04_roadmap.pptx`
+- [ ] `diag001_master.pdf`
+{% endif %}
+
+---
+
+## Nota sobre Gravação
+
+Esta sessão será gravada com consentimento do cliente. A gravação será enviada em até **24 horas** após a sessão.
+
+---
+
+## Critério de Aceite Formal
+
+O cliente tem **5 dias úteis** após esta sessão para assinar o Termo de Aceite de Entrega.
+Após 5 dias úteis sem resposta, a task é encerrada por aceite tácito.
+
+---
+
+*Brief gerado automaticamente pelo pipeline DIAG-001 da Conectivo.*

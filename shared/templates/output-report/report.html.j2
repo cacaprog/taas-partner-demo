@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ task_id }} · {{ client_name }}</title>
+  <style>{{ font_face_css | safe }}{{ css | safe }}</style>
+</head>
+<body class="report-shell">
+
+  {# ── HEADER ─────────────────────────── #}
+  <header class="report-header">
+    <div class="report-client-name">{{ client_name }}</div>
+    <div class="report-task-id">{{ task_id }} · {{ task_title }}</div>
+    <span class="icp-badge icp-badge--{{ 'saas' if icp == 'b2b_saas' else 'ecomm' }}">
+      {{ 'B2B SaaS' if icp == 'b2b_saas' else 'E-commerce' }}
+    </span>
+    <div class="report-model-date">Modelo atualizado {{ model_date }}</div>
+  </header>
+
+  {# ── PANELS ─────────────────────────── #}
+  {% from 'macros/panels.html.j2' import panel_verdict as render_verdict, panel_insights as render_insights, panel_actions as render_actions, panel_data as render_data %}
+
+  {{ render_verdict(panel_verdict) }}
+  {{ render_insights(panel_insights) }}
+  {{ render_actions(panel_actions) }}
+  {{ render_data(panel_data) }}
+
+</body>
+</html>

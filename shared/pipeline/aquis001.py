@@ -279,6 +279,25 @@ def run(case_id: str) -> dict:
     metrics = _compute_metrics(pd.Series(y_test), y_prob_test)
     print(f"[AQUIS-001] AUC-ROC: {metrics['auc_roc']} | Lift@D1: {metrics['lift_decile1']}")
 
+    # Export SHAP values for deliverables layer
+    try:
+        import shap as _shap
+        _explainer = (
+            _shap.TreeExplainer(model)
+            if hasattr(model, "predict_proba") and not hasattr(model, "steps")
+            else _shap.LinearExplainer(model, X)
+        )
+        _shap_values = _explainer.shap_values(X)
+        # For binary classifiers shap may return a list [neg, pos]; take positive class
+        if isinstance(_shap_values, list):
+            _shap_values = _shap_values[1]
+        _shap_df = pd.DataFrame(_shap_values, columns=num_feature_cols)
+        _shap_df.insert(0, "lead_id", features_df["lead_id"].values)
+        _shap_df.to_parquet(processed_dir / "aquis001_shap.parquet", index=False)
+        print(f"[AQUIS-001] SHAP values saved: {processed_dir / 'aquis001_shap.parquet'}")
+    except Exception as _e:
+        print(f"[AQUIS-001] SHAP computation failed ({_e}), skipping shap export")
+
     # Save model + metrics
     with open(models_dir / "lead_score_v1.pkl", "wb") as f:
         pickle.dump(model, f)

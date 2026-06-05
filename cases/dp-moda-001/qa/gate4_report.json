@@ -2,7 +2,7 @@
   "case_id": "dp-moda-001",
   "task_id": "EXPAN-001",
   "gate": 4,
-  "timestamp": "2026-05-29T00:06:35.233635",
+  "timestamp": "2026-06-04T19:27:09.742694",
   "status": "PASSED",
   "checks": [
     {
@@ -15,8 +15,8 @@
       "value": 1.0,
       "threshold": 0.95,
       "passed": true,
-      "n_active": 4534,
-      "n_covered": 4534
+      "n_active": 4515,
+      "n_covered": 4515
     },
     {
       "name": "report_sections",
@@ -26,7 +26,7 @@
     {
       "name": "dashboard_smoke",
       "passed": true,
-      "file_size_bytes": 4911750
+      "file_size_bytes": 4912135
     }
   ],
   "warnings": [],

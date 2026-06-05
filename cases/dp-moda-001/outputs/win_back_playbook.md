@@ -1,23 +1,23 @@
 # Win-Back Playbook — dp-moda-001 / RETEN-001
 
-**Gerado em:** 2026-05-28
+**Gerado em:** 2026-06-04
 **Modelo:** reten-001-v1
-**Score date:** 2026-05-28
+**Score date:** 2026-06-04
 
 ---
 
 ## Visão Geral
 
-Análise de 4535 clientes ativos. Segmento crítico: 32.2% da base. Modelo: reten-001-v1.
+Análise de 4516 clientes ativos. Segmento crítico: 46.2% da base. Modelo: reten-001-v1.
 
 Distribuição de risco da base:
 
 | Segmento | % da base | % da receita em risco |
 |----------|-----------|----------------------|
-| Critical | 32.2% | — |
-| High     | 25.3%     | —     |
-| Medium   | 23.4%   | —   |
-| Low      | 19.1%      | —      |
+| Critical | 46.2% | — |
+| High     | 12.9%     | —     |
+| Medium   | 9.9%   | —   |
+| Low      | 30.9%      | —      |
 
 ---
 

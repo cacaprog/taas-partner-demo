@@ -1,7 +1,7 @@
 {
   "case_id": "dp-moda-001",
-  "generated_at": "2026-05-29T14:30:05.353768",
-  "seed": 42,
+  "generated_at": "2026-06-04T18:39:26.937821",
+  "seed": 83,
   "mode": "demo",
   "injected_issues": [
     {
@@ -13,7 +13,7 @@
       "severity": "medium",
       "affected_table": "orders.csv",
       "affected_column": "customer_id",
-      "n_affected": 6772
+      "n_affected": 6581
     },
     {
       "id": "moda-issue-002",
@@ -24,7 +24,7 @@
       "severity": "medium",
       "affected_table": "orders.csv",
       "affected_column": "channel_source",
-      "n_affected": 6295
+      "n_affected": 6247
     },
     {
       "id": "moda-issue-003",
@@ -35,7 +35,7 @@
       "severity": "medium",
       "affected_table": "orders.csv",
       "affected_column": "discount_applied",
-      "n_affected": 3056
+      "n_affected": 2993
     },
     {
       "id": "moda-issue-004",
@@ -46,7 +46,7 @@
       "severity": "medium",
       "affected_table": "orders.csv",
       "affected_column": "order_id",
-      "n_affected": 409
+      "n_affected": 399
     }
   ]
 }

@@ -1,0 +1,76 @@
+tasks:
+  DIAG-001:
+    pipeline: shared/pipeline/diag001.py
+    artifacts:
+      - role: scorecard_summary
+        path: outputs/scorecard.json
+        schema_version: "1.0"
+        consumers: [dashboard, report]
+      - role: scorecard_full
+        path: outputs/diag001/scorecard_full.json
+        schema_version: "1.0"
+        consumers: [dashboard]
+      - role: gate1_report
+        path: qa/gate1_report.json
+        schema_version: "1.0"
+        consumers: [dashboard, report]
+      - role: viability
+        path: outputs/diag001/viability.json
+        schema_version: "1.0"
+        consumers: [report]
+
+  RETEN-001:
+    pipeline: shared/pipeline/reten001.py
+    artifacts:
+      - role: churn_scores
+        path: outputs/churn_scores.csv
+        schema_version: "1.1"
+        consumers: [dashboard, report]
+      - role: churn_history
+        path: outputs/churn_history.parquet
+        schema_version: "1.0"
+        consumers: [dashboard]
+      - role: winback_segments
+        path: outputs/winback_segments.csv
+        schema_version: "1.0"
+        consumers: [dashboard]
+      - role: gate3_report
+        path: qa/gate3_report.json
+        schema_version: "1.0"
+        consumers: [dashboard, report]
+
+  EXPAN-001:
+    pipeline: shared/pipeline/expan001.py
+    artifacts:
+      - role: segments_score
+        path: outputs/segments_score_file.csv
+        schema_version: "1.0"
+        consumers: [dashboard, report]
+      - role: segmentation_dashboard
+        path: outputs/dashboard_segments.html
+        schema_version: "1.0"
+        consumers: [dashboard]
+
+  AQUIS-001:
+    pipeline: shared/pipeline/aquis001.py
+    artifacts:
+      - role: lead_scores
+        path: outputs/lead_scores.csv
+        schema_version: "1.0"
+        consumers: [dashboard, report]
+      - role: gate3_report
+        path: qa/gate3_report.json
+        schema_version: "1.0"
+        consumers: [report]
+
+  AQUIS-002:
+    pipeline: shared/pipeline/aquis002.py
+    artifacts:
+      - role: channel_ranking
+        path: outputs/channel_ranking.csv
+        schema_version: "1.0"
+        consumers: [dashboard, report]
+      - role: budget_memo
+        path: outputs/budget_reallocation_memo.md
+        schema_version: "1.0"
+        consumers: [dashboard]

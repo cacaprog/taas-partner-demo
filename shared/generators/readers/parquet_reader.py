@@ -103,3 +103,14 @@ def read_cohort_by_channel(case_id: str) -> list[CohortChannel]:
         return results
     except Exception:
         return []
+
+
+def read_channel_ranking_csv(case_id: str) -> "pd.DataFrame | None":
+    path = _CASES_ROOT / case_id / "outputs" / "channel_ranking.csv"
+    if not path.exists():
+        return None
+    try:
+        import pandas as pd
+        return pd.read_csv(path)
+    except Exception:
+        return None

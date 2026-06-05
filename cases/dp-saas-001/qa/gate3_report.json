@@ -2,40 +2,40 @@
   "case_id": "dp-saas-001",
   "task_id": "AQUIS-001",
   "gate": 3,
-  "timestamp": "2026-05-29T14:42:57.043920",
+  "timestamp": "2026-06-04T19:27:44.749969",
   "status": "BLOCKED",
   "checks": [
     {
       "name": "auc_roc",
-      "value": 0.5092,
+      "value": 0.5579,
       "threshold": 0.6,
       "passed": false,
       "blocking": true
     },
     {
       "name": "precision_top20",
-      "value": 0.1806,
+      "value": 0.1667,
       "threshold": 0.55,
       "passed": false,
       "blocking": false
     },
     {
       "name": "ks_statistic",
-      "value": 0.0838,
+      "value": 0.1558,
       "threshold": 0.25,
       "passed": false,
       "blocking": false
     },
     {
       "name": "brier_score",
-      "value": 0.1464,
+      "value": 0.1306,
       "threshold": 0.2,
       "passed": true,
       "blocking": false
     },
     {
       "name": "lift_decile1",
-      "value": 1.0656,
+      "value": 1.1321,
       "threshold": 2.0,
       "passed": false,
       "blocking": false

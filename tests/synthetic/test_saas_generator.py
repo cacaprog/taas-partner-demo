@@ -74,3 +74,10 @@ def test_leads_conversion_rate(saas_output):
     df = pd.read_csv(saas_output / "leads.csv")
     rate = df["converted"].mean()
     assert 0.07 <= rate <= 0.18, f"Conversion rate {rate:.3f} outside 7–18%"
+
+
+def test_lead_verticals_are_realistic(saas_output):
+    from synthetic.generators.saas_generator import _SAAS_VERTICALS
+    df = pd.read_csv(saas_output / "leads.csv")
+    unknown = set(df["vertical"].unique()) - set(_SAAS_VERTICALS)
+    assert not unknown, f"Unknown verticals in leads.csv: {unknown}"

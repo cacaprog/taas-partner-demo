@@ -1,0 +1,7 @@
+{"type":"server-started","port":56096,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:56096","screen_dir":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/content","state_dir":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/state"}
+{"type":"screen-added","file":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/content/universal-shell.html"}
+{"type":"screen-added","file":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/content/universal-shell-v2.html"}
+{"type":"screen-added","file":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/content/waiting-1.html"}
+{"type":"screen-added","file":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/content/shell-reten001.html"}
+{"type":"screen-added","file":"/home/cairo/taas-partner-demo/demo/.superpowers/brainstorm/199509-1780428776/content/waiting-2.html"}
+{"type":"server-stopped","reason":"idle timeout"}

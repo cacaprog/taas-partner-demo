@@ -52,16 +52,16 @@ cases:
     delivered_at: '2026-05-12'
     depends_on: null
   - id: RETEN-001
-    status: in_progress
+    status: completed
     started_at: '2026-05-12'
     deadline: '2026-07-07'
-    delivered_at: null
+    delivered_at: '2026-06-04'
     depends_on: DIAG-001
   - id: EXPAN-001
-    status: pending
-    started_at: null
+    status: completed
+    started_at: '2026-05-20'
     deadline: '2026-07-07'
-    delivered_at: null
+    delivered_at: '2026-06-04'
     depends_on: DIAG-001
   payment:
     step_1:
@@ -84,25 +84,25 @@ cases:
 - id: dp-saas-001
   vertical: b2b-saas
   client_slug: saas-client-001
-  status: ONBOARDING
+  status: ACTIVE
   tasks:
   - id: DIAG-001
-    status: pending
-    started_at: null
+    status: completed
+    started_at: '2026-05-28'
     deadline: '2026-06-16'
-    delivered_at: null
+    delivered_at: '2026-06-04'
     depends_on: null
   - id: AQUIS-001
-    status: pending
-    started_at: null
+    status: in_progress
+    started_at: '2026-06-01'
     deadline: '2026-07-07'
     delivered_at: null
     depends_on: DIAG-001
   - id: RETEN-001
-    status: pending
-    started_at: null
+    status: completed
+    started_at: '2026-06-01'
     deadline: '2026-07-07'
-    delivered_at: null
+    delivered_at: '2026-06-04'
     depends_on: DIAG-001
   payment:
     step_1:

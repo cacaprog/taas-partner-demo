@@ -1,0 +1,59 @@
+# Gap Analysis & Remediation Roadmap — {{ engagement.client_label }}
+
+**Gerado em:** {{ engagement.engagement_date }}
+**Preparado por:** {{ engagement.analyst }}
+**Objetivo declarado:** {{ engagement.declared_objective }}
+
+---
+
+## 1. Lista Priorizada de Gaps
+
+| Gap ID | Prioridade | Causa Raiz | Esforço | Dependências | Tasks desbloqueadas |
+|--------|-----------|-----------|---------|-------------|-------------------|
+{% for gap in roadmap.gaps -%}
+| {{ gap.gap_id }} | {{ gap.priority_rank }} | {{ gap.root_cause }} | {{ gap.effort_estimate }} | {{ gap.upstream_deps | join(", ") if gap.upstream_deps else "—" }} | {{ gap.downstream_tasks | join(", ") if gap.downstream_tasks else "—" }} |
+{% endfor %}
+
+---
+
+## 2. Opções de Remediação
+
+| Gap ID | Remediação interna | Remediação via Conectivo |
+|--------|--------------------|--------------------------|
+{% for gap in roadmap.gaps -%}
+| {{ gap.gap_id }} | {{ gap.internal_option }} | {{ gap.external_option }} |
+{% endfor %}
+
+---
+
+## 3. Roadmap Visual — 90 Dias
+
+```
+Dia  | 0    10   20   30   40   50   60   70   80   90
+     |-----|----|----|----|----|----|----|----|----|
+{% for gap in roadmap.gaps -%}
+{{ gap.gap_id.ljust(5) }}| {{ " " * [gap.roadmap_day, 0]|max }}████████████████
+{% endfor %}
+```
+
+*(Cada bloco representa a janela estimada de remediação. Dependências respeitadas na sequência.)*
+
+---
+
+## 4. Próxima Task Recomendada
+
+{% if roadmap.recommended_next_task %}
+**Task:** {{ roadmap.recommended_next_task.task_id }} — {{ roadmap.recommended_next_task.task_name }}
+
+**Viabilidade após remediação:** {{ "🟢 Viável" if roadmap.recommended_next_task.status == "green" else "🟡 Condicional" }}
+
+**Pré-condições restantes:** {{ roadmap.recommended_next_task.unmet_preconditions | join("; ") if roadmap.recommended_next_task.unmet_preconditions else "Nenhuma — pode iniciar imediatamente após remediação dos gaps acima" }}
+
+**Esforço de início estimado:** {{ roadmap.recommended_next_task.remediation_effort }}
+{% else %}
+Após remediação dos gaps listados, retomar avaliação de viabilidade das tasks do catálogo Conectivo.
+{% endif %}
+
+---
+
+*Roadmap gerado automaticamente pelo pipeline DIAG-001 da Conectivo.*

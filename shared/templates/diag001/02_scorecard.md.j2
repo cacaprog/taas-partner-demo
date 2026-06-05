@@ -1,0 +1,48 @@
+# Data Quality Scorecard — {{ engagement.client_label }}
+
+**Gerado em:** {{ engagement.engagement_date }}
+**Preparado por:** {{ engagement.analyst }}
+**Vertical:** {{ config.icp_label }}
+**Nota composta do engagement:** {{ "%.1f"|format(scorecard.engagement_composite) }} / 100
+
+---
+
+## Legenda de Pesos
+
+| Dimensão | Peso |
+|----------|------|
+| Completude | {{ (engagement.dimension_weights["completude"] * 100)|round|int }}% |
+| Consistência | {{ (engagement.dimension_weights["consistencia"] * 100)|round|int }}% |
+| Temporalidade | {{ (engagement.dimension_weights["temporalidade"] * 100)|round|int }}% |
+| Granularidade | {{ (engagement.dimension_weights["granularidade"] * 100)|round|int }}% |
+| Conformidade LGPD | {{ (engagement.dimension_weights["lgpd_conformidade"] * 100)|round|int }}% |
+
+---
+
+{% for sr in scorecard.sources %}
+## Scorecard — {{ sr.source_name }}
+
+**Nota composta:** {{ "%.1f"|format(sr.composite_score) }} / 100 &nbsp; Status: {{ "✅ OK" if sr.status == "ok" else ("⚠️ RISCO" if sr.status == "warning" else "🔴 BLOQUEIO") }}
+
+| Dimensão | Nota (0–100) | Peso | Contribuição | Justificativa |
+|----------|-------------|------|-------------|---------------|
+{% for dim_name, dim in sr.dimensions.items() -%}
+| {{ dim_name | replace("_", " ") | title }} | {{ "%.1f"|format(dim.score) }} | {{ (dim.weight * 100)|round|int }}% | {{ "%.1f"|format(dim.score * dim.weight) }} | {{ dim.justification }} |
+{% endfor %}
+
+{% endfor %}
+
+---
+
+## Resumo do Engagement
+
+| Fonte | Nota Composta | Status |
+|-------|--------------|--------|
+{% for sr in scorecard.sources -%}
+| {{ sr.source_name }} | {{ "%.1f"|format(sr.composite_score) }} | {{ "✅ OK" if sr.status == "ok" else ("⚠️ RISCO" if sr.status == "warning" else "🔴 BLOQUEIO") }} |
+{% endfor %}
+| **ENGAGEMENT (média)** | **{{ "%.1f"|format(scorecard.engagement_composite) }}** | {{ "✅ OK" if scorecard.engagement_composite >= 85 else ("⚠️ RISCO" if scorecard.engagement_composite >= 65 else "🔴 BLOQUEIO") }} |
+
+---
+
+*Scorecard gerado automaticamente pelo pipeline DIAG-001 da Conectivo.*

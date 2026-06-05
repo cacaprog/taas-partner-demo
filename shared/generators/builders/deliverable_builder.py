@@ -28,7 +28,7 @@ _TASK_DELIVERABLES: dict[str, list[dict]] = {
     ],
     "EXPAN-001": [
         {"name": "Score File de Segmentação", "format": "CSV", "file": "segments_score_file.csv", "is_score_file": True},
-        {"name": "Dashboard de Segmentação", "format": "HTML", "file": "segmentation_dashboard.html"},
+        {"name": "Dashboard de Segmentação", "format": "HTML", "file": "dashboard_segments.html"},
         {"name": "Relatório de LTV", "format": "PDF", "file": "EXPAN-001-report.md"},
     ],
 }
