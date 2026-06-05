@@ -6,7 +6,7 @@ o que fazer enquanto isso.**
 
 ---
 
-> "Nossa definição de MQL era manual e subjetiva. O SDR priorizava pela intuição.
+> "Nossa definição de MQL era manual e subjetiva. O SDR (representante de vendas) priorizava pela intuição.
 > Quando vimos o modelo bloqueado automaticamente com AUC de 0,56, foi chocante —
 > mas era exatamente o que precisávamos ouvir. A plataforma não nos deixou tomar
 > decisões com dados ruins."
