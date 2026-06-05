@@ -99,6 +99,6 @@ o cliente de uma decisão pior do que não ter modelo nenhum.
 Com o churn scoring ativo e o diagnóstico documentado, o cliente definiu:
 
 - CS aciona as 61 contas críticas com protocolo de health check nas próximas 48h
-- VP usa o laudo do AQUIS-001 para justificar investimento em volume de leads
+- VP usa o diagnóstico do AQUIS-001 para justificar investimento em volume de leads
 - Retomada do lead scoring em 6–8 meses, com dataset ampliado
 - Análise qualitativa manual de conversões por canal como proxy interim (inbound vs. outbound)
