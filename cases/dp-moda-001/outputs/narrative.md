@@ -7,9 +7,9 @@ estava em risco de nunca mais comprar.**
 ---
 
 > "Eu sabia que tínhamos clientes fiéis e clientes que compravam uma vez e sumiam.
-> Mas tratar todos igual era a única coisa que conseguíamos fazer com os dados que
-> tínhamos. Hoje sabemos exatamente onde investir — e quanto deixamos de ganhar por
-> não ter feito isso antes."
+> Mas tratar todos igual era a única coisa que conseguíamos fazer. Na primeira vez que
+> vimos a segmentação RFM, ficou claro: estávamos gastando o mesmo para reter um cliente
+> que vale R$ 873 e um que vale R$ 68. Isso muda tudo."
 > — Diretora de Marketing, varejista de moda mid-market
 
 ---
@@ -17,7 +17,7 @@ estava em risco de nunca mais comprar.**
 ## Cenário
 
 Varejista de moda mid-market com operação de e-commerce, aproximadamente 20 mil
-pedidos por período e ticket médio de R$ 310,66 — indicativo de um público com
+pedidos no período analisado e ticket médio de R$ 310,66 — indicativo de um público com
 capacidade de compra acima da média do setor. A base crescia, mas sem visibilidade
 analítica: 33% dos pedidos vinham de clientes não identificados e 30% dos pedidos
 não tinham atribuição de canal de origem.
@@ -44,7 +44,7 @@ A Diretora de Marketing enfrentava três questões sem resposta:
 ## O que a Conectivo fez
 
 **DIAG-001 — Diagnóstico de dados**
-Auditamos a base completa e identificamos quatro problemas: 33% de pedidos com checkout
+Auditamos a base completa e identificamos três problemas: 33% de pedidos com checkout
 anônimo, rastreamento de canal ausente em 30% dos pedidos, e inconsistências de ID
 entre plataformas. O relatório foi entregue antes do início dos modelos, com
 recomendações priorizadas por impacto. A equipe entrou na fase analítica sabendo o que
@@ -55,7 +55,7 @@ Modelo preditivo treinado sobre histórico de compras, frequência e valor de ca
 cliente. Toda a base ativa recebeu score de risco e segmentação em quatro níveis de
 urgência, com playbook de ação por segmento — da abordagem imediata via WhatsApp para
 clientes críticos à automação de e-mail para sinais leves de desengajamento. Pela
-primeira vez, o time sabia quem abordar, quando e com qual argumento.
+primeira vez, o time sabia quem abordar, quando e com qual argumento — evitando queimar budget de reativação em clientes com baixo potencial de resposta.
 
 **EXPAN-001 — Segmentação LTV + RFM**
 Análise de ciclo de vida completa: seis segmentos com LTV projetado para 12 e 24 meses.
@@ -66,7 +66,7 @@ invisível: quanto cada segmento vale e quanto custa perdê-lo.
 **AQUIS-002 — Análise de canais de aquisição**
 Ranking de 7 canais por LTV e taxa de retenção de clientes nos primeiros 30 a 365 dias
 após a primeira compra. O resultado substituiu intuição por evidência na decisão de
-onde investir o budget de mídia.
+onde investir o budget de mídia — e revelou que o canal com maior LTV era o Influencer, que recebia menos atenção do que merecia.
 
 ---
 
@@ -80,13 +80,13 @@ onde investir o budget de mídia.
 | Segmento Loyal | 946 clientes · LTV médio R$ 566/ano |
 | Clientes em risco crítico | 42,7% da base — mapeados com playbook de ação |
 | Canal #1 por LTV | Influencer (LTV médio R$ 965 · retenção D90 33%) |
-| Canal com menor ROI | Canais sem rastreamento consistente — recomendado revisar budget |
 
 *Resultados obtidos sobre base sintética de demonstração; valores reais variam conforme qualidade e volume dos dados do cliente.*
 
 Os 884 clientes Champions concentravam o maior potencial de receita recorrente — menos
-de 20% da base. Os 890 clientes "At Risk" tinham LTV médio de R$ 68: a decisão de
-quanto investir na reativação de cada segmento passou a ser fundamentada em número.
+de 20% da base, com LTV 12x maior que o segmento At Risk (R$ 873 vs. R$ 68). Pela
+primeira vez, a Diretora de Marketing tinha um número concreto para decidir quanto
+investir em cada segmento — e quanto custaria não agir.
 
 ---
 
