@@ -1,7 +1,7 @@
 {
   "case_id": "dp-pet-001",
   "gate": 1,
-  "timestamp": "2026-06-04T20:50:33.169893",
+  "timestamp": "2026-06-05T18:45:43.669283",
   "status": "BLOCKED",
   "checks": [
     {

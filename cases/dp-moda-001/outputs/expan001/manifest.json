@@ -1,0 +1,22 @@
+{
+  "case_id": "dp-moda-001",
+  "task_id": "EXPAN-001",
+  "schema_version": "1.0",
+  "generated_at": "2026-06-04T20:59:42.208426",
+  "gate_status": {
+    "gate3": "N/A",
+    "gate4": "PASSED"
+  },
+  "artifacts": [
+    {
+      "role": "segments_score",
+      "path": "outputs/segments_score_file.csv",
+      "size_bytes": 669357
+    },
+    {
+      "role": "segmentation_dashboard",
+      "path": "outputs/dashboard_segments.html",
+      "size_bytes": 4851005
+    }
+  ]
+}
