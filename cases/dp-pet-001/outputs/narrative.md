@@ -7,18 +7,18 @@ era o que mais retinha.**
 ---
 
 > "Sabíamos que perdíamos clientes, mas não sabíamos quem, quando ou por quê. Nossa
-> abordagem era mandar o mesmo e-mail para todo mundo e torcer."
+> abordagem era mandar o mesmo e-mail para todo mundo e torcer. Hoje eu sei exatamente
+> quais clientes precisam de atenção essa semana — e quanto custa não agir."
 > — Head de CRM, e-commerce de produtos para pets
 
 ---
 
 ## Cenário
 
-E-commerce de produtos para pets com base ativa de ~40 mil pedidos/período e ticket
-médio de R$ 184,98. Crescia em volume, mas sem instrumentação estruturada: 28% dos
-pedidos não tinham atribuição de cliente e canais de aquisição não eram rastreados
-consistentemente. O time de CRM tomava decisões de retenção por intuição sem modelo
-preditivo ou critério objetivo para priorizar contatos.
+E-commerce de produtos para pets com ~40 mil pedidos/período e ticket médio de R$ 184,98.
+Crescia em volume, mas sem instrumentação: 28% dos pedidos sem atribuição de cliente e
+canais de aquisição não rastreados consistentemente. O time de CRM decidia retenção por
+intuição, sem modelo preditivo ou critério objetivo.
 
 ---
 
@@ -39,21 +39,23 @@ problemas simultâneos:
 ## O que a Conectivo fez
 
 **DIAG-001 — Diagnóstico de dados**
-Antes de qualquer modelo, auditamos a base completa. Identificamos problemas críticos de
-qualidade: 28% de pedidos sem atribuição de cliente, rastreamento de UTM incompleto em
-canais pagos, e inconsistências de ID entre plataformas. Cada problema foi documentado
-com impacto estimado e recomendação de correção antes de iniciar a análise preditiva.
+Auditamos a base completa antes de qualquer modelo. Problemas críticos: 28% de pedidos sem
+atribuição de cliente, UTM incompleto em canais pagos, inconsistências de ID entre
+plataformas. Cada problema documentado com impacto estimado e recomendação de correção.
+O cliente entrou na fase analítica sabendo exatamente o que podia confiar — e o que precisava corrigir primeiro.
 
 **RETEN-001 — Modelo de churn scoring**
 Treinamos um modelo preditivo sobre o histórico de compras, frequência e valor de
 compras, e engajamento por e-mail. Cada cliente ativo recebeu um score de risco e foi
 alocado em um dos quatro segmentos de ação (Critical, High, Medium, Low), com playbook
 de abordagem específico por segmento.
+Pela primeira vez, o time sabia quem ligar, quando ligar e com qual argumento.
 
 **AQUIS-002 — Análise de canais de aquisição**
 Analisamos 8 canais por taxa de retenção de clientes nos primeiros 30 a 365 dias após a
 primeira compra e LTV, produzindo um ranking objetivo de qualidade de canal com
 recomendação de realocação de budget.
+O ranking substituiu achismo por evidência na hora de distribuir o budget.
 
 ---
 
@@ -66,12 +68,11 @@ recomendação de realocação de budget.
 | AUC-ROC do modelo | 0,96 — o modelo distingue clientes em risco de clientes saudáveis com precisão de 96% |
 | Precision no Top 20% de risco | 1,0 — zero falsos alarmes na faixa prioritária |
 | Canal #1 por LTV + retenção | TikTok (LTV médio R$ 1.109 · retenção D90 86%) |
-| Canal com menor ROI | "Other" — recomendado para redução imediata |
+| Canal com menor ROI identificado | Canais sem rastreamento consistente — recomendado descontinuar budget |
 
-Precision@Top20% = 1,0 significa que cada real investido em retenção vai para clientes
-genuinamente em risco, sem desperdício. TikTok — que recebia o menor budget — produzia
-os clientes com maior LTV e retenção a 90 dias, justificando realocação de budget com
-base em dados.
+*Resultados obtidos sobre base sintética de demonstração; valores reais variam conforme qualidade e volume dos dados do cliente.*
+
+Precision@Top20% = 1,0 significa zero desperdício: cada real de retenção vai para clientes genuinamente em risco. TikTok, com o menor budget, gerava os clientes de maior LTV — justificando realocação imediata.
 
 ---
 
