@@ -2,7 +2,7 @@
   "case_id": "dp-pet-001",
   "task_id": "RETEN-001",
   "gate": 2,
-  "timestamp": "2026-06-04T19:26:03.156401",
+  "timestamp": "2026-06-16T18:32:26.720541",
   "status": "PASSED",
   "checks": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "name": "churn_volume",
-      "n_churn_events": 3177,
+      "n_churn_events": 3185,
       "threshold": 100,
       "passed": true
     }

@@ -1,10 +1,10 @@
 {
-  "auc_roc": 0.9677,
-  "ks_statistic": 0.8536,
-  "brier_score": 0.064,
+  "auc_roc": 0.9488,
+  "ks_statistic": 0.8004,
+  "brier_score": 0.0818,
   "precision_top20": 1.0,
-  "lift_decile1": 1.4261,
-  "n_train": 3625,
-  "n_test": 907,
-  "churn_rate_test": 0.7012
+  "lift_decile1": 1.4144,
+  "n_train": 3604,
+  "n_test": 901,
+  "churn_rate_test": 0.707
 }

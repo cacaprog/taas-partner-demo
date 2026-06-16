@@ -2,7 +2,7 @@
   "case_id": "dp-pet-001",
   "task_id": "RETEN-001",
   "schema_version": "1.1",
-  "generated_at": "2026-06-04T20:58:51.193785",
+  "generated_at": "2026-06-16T18:32:27.388682",
   "gate_status": {
     "gate3": "PASSED_WITH_WARNINGS",
     "gate4": "PASSED"
@@ -11,12 +11,12 @@
     {
       "role": "churn_scores",
       "path": "outputs/churn_scores.csv",
-      "size_bytes": 804992
+      "size_bytes": 797022
     },
     {
       "role": "churn_history",
       "path": "outputs/churn_history.parquet",
-      "size_bytes": 3268
+      "size_bytes": 1676
     },
     {
       "role": "winback_segments",

@@ -57,13 +57,19 @@ class PetGenerator(BaseGenerator):
         channel_weights = np.array(list(cfg["acquisition_channels"].values()))
         channel_weights /= channel_weights.sum()
 
+        ltv_mults = cfg.get("ltv_multiplier_by_channel", {})
+        freq_mults = cfg.get("frequency_modifier_by_channel", {})
+        churn_mults = cfg.get("churn_modifier_by_channel", {})
+
         sub_rate = cfg["subscription_club"]["subscriber_rate"]
         customers = []
         for _ in range(self.n_customers):
             profile = self.sample_profile(self.profiles)
-            churn = self.rng.random() < profile["churn_prob"]
             is_sub = self.rng.random() < sub_rate
             channel = self.rng.choice(channels, p=channel_weights)
+            churn_mult = churn_mults.get(channel, 1.0)
+            effective_churn = min(0.99, max(0.01, profile["churn_prob"] * churn_mult))
+            churn = self.rng.random() < effective_churn
             history_window = (self.snapshot_date - self.history_start).days
             first_order_offset = int(self.rng.uniform(60, history_window))
             first_order = self.snapshot_date - pd.Timedelta(days=first_order_offset)
@@ -76,6 +82,8 @@ class PetGenerator(BaseGenerator):
                 "is_subscriber": is_sub,
                 "channel": channel,
                 "first_order_date": first_order,
+                "ltv_mult": ltv_mults.get(channel, 1.0),
+                "freq_mult": freq_mults.get(channel, 1.0),
             })
         return customers
 
@@ -97,13 +105,13 @@ class PetGenerator(BaseGenerator):
 
         for cust in customers:
             profile = cust["profile"]
-            freq_mean = profile["rfm"]["frequency_orders"]["mean"]
+            freq_mean = max(1.0, profile["rfm"]["frequency_orders"]["mean"] * cust["freq_mult"])
             n_orders = max(1, int(self.rng.poisson(freq_mean)))
             cat = self.rng.choice(categories, p=cat_weights)
             cycle = cfg["reorder_cycle_days"][cat]
             order_date = cust["first_order_date"]
             for i in range(n_orders):
-                gmv = float(self.rng.lognormal(gmv_mu, gmv_sigma))
+                gmv = float(self.rng.lognormal(gmv_mu, gmv_sigma)) * cust["ltv_mult"]
                 status_roll = self.rng.random()
                 if status_roll < 0.04:
                     status = "cancelled"

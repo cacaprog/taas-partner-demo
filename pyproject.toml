@@ -1,0 +1,22 @@
+[project]
+name = "demo"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "faker==24.*",
+    "jinja2==3.*",
+    "kaleido>=0.2",
+    "matplotlib>=3.7",
+    "numpy==1.26.*",
+    "openpyxl>=3.1",
+    "pandas==2.*",
+    "pandera==0.18.*",
+    "plotly==5.*",
+    "pytest>=9.1.0",
+    "python-pptx>=1.0",
+    "pyyaml==6.*",
+    "scipy==1.12.*",
+    "weasyprint>=60.0",
+]

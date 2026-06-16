@@ -1,11 +1,11 @@
 {
   "vertical": "ecommerce-pet",
-  "computed_at": "2026-06-04T19:25:20.799781",
-  "customer_id_fill_rate": 0.718,
-  "channel_source_fill_rate": 0.776,
+  "computed_at": "2026-06-16T18:30:07.326914",
+  "customer_id_fill_rate": 0.72,
+  "channel_source_fill_rate": 0.782,
   "history_months": 30.4,
   "gmv_positive_rate": 1.0,
-  "avg_order_value": 184.88,
-  "total_rows": 38783,
+  "avg_order_value": 190.25,
+  "total_rows": 38433,
   "gate1_status": "PASSED_WITH_WARNINGS"
 }

@@ -1,7 +1,7 @@
 {
   "case_id": "dp-saas-001",
-  "generated_at": "2026-06-04T18:39:27.818284",
-  "seed": 83,
+  "generated_at": "2026-06-16T18:25:03.509213",
+  "seed": 42,
   "mode": "demo",
   "injected_issues": [
     {
@@ -13,7 +13,7 @@
       "severity": "high",
       "affected_table": "accounts.csv",
       "affected_column": "renewal_date",
-      "n_affected": 14
+      "n_affected": 21
     },
     {
       "id": "saas-issue-002",
@@ -24,7 +24,7 @@
       "severity": "high",
       "affected_table": "accounts.csv",
       "affected_column": "mrr_financial",
-      "n_affected": 27
+      "n_affected": 24
     },
     {
       "id": "saas-issue-004",

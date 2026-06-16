@@ -13,7 +13,7 @@ An internal execution platform for analytics consulting cases, built for the Con
 | **ML pipeline** | Churn scoring, lead scoring, LTV analysis, channel cohort, RFM segmentation |
 | **Guardrail system** | Gate 3 automatically blocks a model with AUC 0.51 — the SaaS lead scoring case |
 | **Client dashboard** | Self-contained HTML deliverable with dark/light mode, interactive tables, CSV export |
-| **Synthetic data** | Statistically realistic datasets with injected known issues, generated in ~7 seconds |
+| **Synthetic data** | Statistically realistic datasets with injected known issues and channel-differentiated LTV/churn, generated in ~8 seconds |
 
 ---
 
@@ -37,46 +37,42 @@ An internal execution platform for analytics consulting cases, built for the Con
 
 ## Quick start
 
-**Prerequisites:** Python 3.11+
+**Prerequisites:** Python 3.11+ · [uv](https://docs.astral.sh/uv/)
 
 ```bash
 # Clone and set up
 git clone <repo-url>
 cd demo
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 
 # Required env vars
-export PYTHONPATH=/path/to/demo
 export DISABLE_PANDERA_IMPORT_WARNING=True
 ```
 
-> On subsequent sessions: `source .venv/bin/activate` is enough.
+> On subsequent sessions just prefix commands with `uv run` — no manual activation needed.
 
 ---
 
 ## Run the full demo pipeline
 
 ```bash
-PY=.venv/bin/python3
-
-# 1 — Generate synthetic data for all 3 clients (~7 seconds)
-$PY synthetic/run_all.py --mode demo --seed 42
+# 1 — Generate synthetic data for all 3 clients (~8 seconds)
+uv run python -m synthetic.run_all --mode demo
 
 # 2 — Validate inputs (Gate 1)
-$PY scripts/validate-inputs.py --case-id dp-pet-001
+uv run python scripts/validate-inputs.py --case-id dp-pet-001
 
 # 3 — Data diagnostic
-$PY cases/dp-pet-001/src/run_diag001.py
+uv run python cases/dp-pet-001/src/run_diag001.py
 
 # 4 — Churn model (AUC 0.96, Gate 4 PASSED)
-$PY cases/dp-pet-001/src/run_reten001.py
+uv run python cases/dp-pet-001/src/run_reten001.py
 
 # 5 — Guardrail demo: lead scoring that gets blocked (AUC 0.51)
-$PY cases/dp-saas-001/src/run_aquis001.py
+uv run python cases/dp-saas-001/src/run_aquis001.py
 
 # 6 — Generate and open client dashboard
-$PY cases/dp-pet-001/src/generate_client_dashboard.py
+uv run python cases/dp-pet-001/src/generate_client_dashboard.py
 xdg-open cases/dp-pet-001/outputs/dashboard_client.html   # Linux
 open cases/dp-pet-001/outputs/dashboard_client.html        # macOS
 ```
@@ -149,14 +145,14 @@ demo/
 ## Tests
 
 ```bash
-# Full suite (129 tests)
-.venv/bin/pytest tests/ -v
+# Full suite (208 tests)
+uv run pytest tests/ -v
 
 # Dashboard generator + theme system only
-.venv/bin/pytest tests/generators/ -v --tb=short
+uv run pytest tests/generators/ -v --tb=short
 
-# Synthetic data validation
-.venv/bin/pytest tests/synthetic/ -v
+# Synthetic data validation (includes channel-differentiation checks)
+uv run pytest tests/synthetic/ -v
 ```
 
 ---
@@ -165,12 +161,13 @@ demo/
 
 | Metric | Value |
 |--------|-------|
-| Synthetic data generation | ~7 seconds for all 3 clients |
+| Synthetic data generation | ~8 seconds for all 3 clients |
 | Pet client — customers scored | 4,763 |
 | Pet client — AUC-ROC | 0.96 |
 | Pet client — Precision@Top20% | 1.0 |
+| Pet client — LTV ratio referral vs. TikTok | ≥ 1.5× |
 | SaaS lead model AUC (blocked) | 0.51 |
-| Automated tests | 129 |
+| Automated tests | 208 |
 
 ---
 
@@ -191,16 +188,18 @@ demo/
 
 ```bash
 # Demo mode (seed 42) — clean, consistent results for presentations
-$PY synthetic/run_all.py --mode demo --seed 42
+uv run python -m synthetic.run_all --mode demo
 
 # Dev mode (seed 99) — edge-case testing
-$PY synthetic/run_all.py --mode dev --seed 99
+uv run python -m synthetic.run_all --mode dev
 
 # Stress mode (seed 777) — intentionally degraded data to test gate resilience
-$PY synthetic/run_all.py --mode stress --seed 777
+uv run python -m synthetic.run_all --mode stress
 ```
 
 Every synthetic dataset passes the same pandera schema validators as real client data. Known issues are injected deliberately and documented in `cases/*/qa/injected_issues.json` — the quality gates are expected to find all of them.
+
+**Channel differentiation** (pet e-commerce): each acquisition channel produces a statistically distinct customer cohort. Referral and Organic customers generate 1.45× higher order GMV, reorder 35% more frequently, and churn 40% less than the profile baseline — while TikTok customers generate 0.72× GMV, order 25% less, and churn 45% more. This makes the AQUIS-002 cohort curves and budget reallocation recommendation credible in demos.
 
 ---
 

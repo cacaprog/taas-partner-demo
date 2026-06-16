@@ -1,7 +1,7 @@
 {
   "case_id": "dp-pet-001",
-  "generated_at": "2026-06-04T18:39:24.536857",
-  "seed": 83,
+  "generated_at": "2026-06-16T18:24:59.982397",
+  "seed": 42,
   "mode": "demo",
   "injected_issues": [
     {
@@ -13,7 +13,7 @@
       "severity": "medium",
       "affected_table": "orders.csv",
       "affected_column": "customer_id",
-      "n_affected": 11045
+      "n_affected": 10815
     },
     {
       "id": "pet-issue-002",
@@ -24,7 +24,7 @@
       "severity": "medium",
       "affected_table": "orders.csv",
       "affected_column": "channel_source",
-      "n_affected": 8756
+      "n_affected": 8441
     },
     {
       "id": "pet-issue-005",
@@ -35,7 +35,7 @@
       "severity": "low",
       "affected_table": "orders.csv",
       "affected_column": "gmv",
-      "n_affected": 291
+      "n_affected": 279
     },
     {
       "id": "pet-issue-003",
@@ -46,7 +46,7 @@
       "severity": "medium",
       "affected_table": "esp_events.csv",
       "affected_column": "customer_id",
-      "n_affected": 12370
+      "n_affected": 12279
     },
     {
       "id": "pet-issue-004",
@@ -57,7 +57,7 @@
       "severity": "low",
       "affected_table": "subscriptions.csv",
       "affected_column": "subscription_status",
-      "n_affected": 76
+      "n_affected": 53
     }
   ]
 }

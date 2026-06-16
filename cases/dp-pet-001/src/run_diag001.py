@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run DIAG-001 for DP-PET-001."""
 import sys
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).parents[4]))
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).parents[3]))
 from shared.pipeline.diag001 import run
 
 if __name__ == "__main__":

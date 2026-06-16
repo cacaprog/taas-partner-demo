@@ -1,6 +1,6 @@
 {
   "integration": "speckit",
-  "version": "0.8.17",
+  "version": "0.10.3",
   "installed_at": "2026-05-29T00:27:14.791859+00:00",
   "files": {
     ".specify/scripts/bash/create-new-feature.sh": "bcf4964ca0c6c78717bb42d9e66b8c7e5ee82779cd96afc5aa7b08b75abe5790",

@@ -1,8 +1,8 @@
 {
   "case_id": "dp-pet-001",
   "gate": 1,
-  "timestamp": "2026-06-05T18:45:43.669283",
-  "status": "BLOCKED",
+  "timestamp": "2026-06-16T18:30:07.236001",
+  "status": "PASSED_WITH_WARNINGS",
   "checks": [
     {
       "name": "schema_compliance",
@@ -11,17 +11,17 @@
     },
     {
       "name": "customer_id_fill_rate",
-      "value": 1.0,
+      "value": 0.721,
       "threshold": 0.6,
       "passed": true
     },
     {
       "name": "history_months",
-      "value": 7.7,
+      "value": 30.4,
       "threshold_recommended": 18,
       "threshold_hard_block": 12,
-      "passed": false,
-      "blocking": true
+      "passed": true,
+      "blocking": false
     },
     {
       "name": "duplicate_order_ids",
@@ -30,14 +30,14 @@
     },
     {
       "name": "negative_gmv",
-      "n_negative": 0,
-      "passed": true
+      "n_negative": 279,
+      "passed": false
     }
   ],
-  "warnings": [],
-  "blocking_issues": [
-    "history_months"
+  "warnings": [
+    "negative_gmv:  below threshold "
   ],
+  "blocking_issues": [],
   "reviewer": "Cairo Cananéa",
-  "decision": "BLOCKED_PENDING_REVIEW"
+  "decision": "APPROVED_WITH_CAVEATS"
 }

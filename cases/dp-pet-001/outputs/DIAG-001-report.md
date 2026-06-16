@@ -1,6 +1,6 @@
 # Data Readiness Report — dp-pet-001
 
-**Gerado em:** 2026-06-04
+**Gerado em:** 2026-06-16
 **Preparado por:** Cairo Cananéa
 **Vertical:** ecommerce-pet
 
@@ -17,12 +17,12 @@ schemas declarados no Input Contract.
 
 | Métrica | Valor |
 |---------|-------|
-| customer_id_fill_rate | 0.718 |
-| channel_source_fill_rate | 0.776 |
+| customer_id_fill_rate | 0.72 |
+| channel_source_fill_rate | 0.782 |
 | history_months | 30.4 |
 | gmv_positive_rate | 1.0 |
-| avg_order_value | 184.88 |
-| total_rows | 38783 |
+| avg_order_value | 190.25 |
+| total_rows | 38433 |
 
 ---
 

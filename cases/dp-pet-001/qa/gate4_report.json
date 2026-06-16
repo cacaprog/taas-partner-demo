@@ -2,7 +2,7 @@
   "case_id": "dp-pet-001",
   "task_id": "RETEN-001",
   "gate": 4,
-  "timestamp": "2026-06-04T19:26:04.001631",
+  "timestamp": "2026-06-16T18:32:27.386056",
   "status": "PASSED",
   "checks": [
     {
@@ -15,8 +15,8 @@
       "value": 1.0,
       "threshold": 0.95,
       "passed": true,
-      "n_active": 4762,
-      "n_covered": 4762
+      "n_active": 4731,
+      "n_covered": 4731
     },
     {
       "name": "report_sections",
@@ -26,7 +26,17 @@
     {
       "name": "dashboard_smoke",
       "passed": true,
-      "file_size_bytes": 4918155
+      "file_size_bytes": 4596915
+    },
+    {
+      "name": "catalog_validation",
+      "passed": true,
+      "status": "WARN",
+      "findings": [
+        "MISSING: outputs/segments_score_file.csv (role: segments_score, task: EXPAN-001)",
+        "MISSING: outputs/dashboard_segments.html (role: segmentation_dashboard, task: EXPAN-001)",
+        "MISSING: outputs/lead_scores.csv (role: lead_scores, task: AQUIS-001)"
+      ]
     }
   ],
   "warnings": [],
